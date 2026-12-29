@@ -1,12 +1,23 @@
 # CareGuard AI
 
-**Healthcare Call-Summary Verification Workspace & API** · **Rule-based + optional semantic NLP prototype v0.9.0**
+**Healthcare Call-Summary Verification Workspace & API** · **Rule-based + optional semantic NLP portfolio prototype v1.0.0**
 
 [Live API documentation](https://careguard-ai-3ibv.onrender.com/docs) · [GitHub source](https://github.com/PushpaSamunuru/careguard-ai)
 
 CareGuard AI is a Python and FastAPI prototype that compares call transcripts with AI-generated summaries, flags potential inconsistencies, and indicates when a human should review the result. It is designed as a *demonstration of verification and evaluation techniques* using synthetic examples.
 
 > **Important:** This is a limited, rule-based prototype, **not** a clinically validated tool or medical device. It is not intended for clinical decisions or production processing of protected health information. Do not submit real patient data to the publicly accessible demo.
+
+## v1.0 — reproducible portfolio release candidate
+
+The [release guide](docs/release-v1.0.md) summarizes the architecture, honest benchmark results, limitations and release checklist. Container CI now runs all **240 frozen synthetic cases through the live batch API** after startup. Rules decisions must match the committed baseline; hybrid inference must be complete, preserve frozen rule flags, and satisfy explicit regression floors. CI uploads JSON gate reports for both engines. These checks measure regression on a developer-authored dataset, not clinical validity.
+
+```bash
+python -m ci.release_gate --mode rules --output gate-rules.json
+# Use --mode hybrid only with the hybrid service enabled and ready.
+```
+
+The release candidate version does not imply a tagged or deployed release; verify the running service's version at `/`.
 
 ## Interactive review workspace
 

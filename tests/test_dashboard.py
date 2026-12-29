@@ -31,6 +31,7 @@ def test_dashboard_assets_are_served():
 def test_service_root_preserves_documentation_and_links_dashboard():
     data = client.get("/").json()
     assert data["status"] == "running"
+    assert data["version"] == app.version == "1.0.0"
     assert data["documentation"] == "/docs"
     assert data["dashboard"] == "/dashboard"
 
