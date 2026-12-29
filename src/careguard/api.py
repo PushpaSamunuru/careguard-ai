@@ -1,14 +1,35 @@
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 from careguard.core import verify
 
 app = FastAPI(
     title="CareGuard AI",
     description="Synthetic-data call-summary verification prototype. Not for clinical use or real patient data.",
-    version="0.3.0",
+    version="0.4.0",
 )
 
 MAX_TEXT_LENGTH = 20_000
+DASHBOARD_DIR = Path(__file__).with_name("dashboard")
+app.mount("/dashboard-assets", StaticFiles(directory=DASHBOARD_DIR), name="dashboard-assets")
+
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard():
+    return FileResponse(
+        DASHBOARD_DIR / "index.html",
+        media_type="text/html",
+        headers={
+            "Content-Security-Policy": (
+                "default-src 'self'; script-src 'self'; style-src 'self'; "
+                "connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+            ),
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 class VerificationRequest(BaseModel):
@@ -40,4 +61,5 @@ def home():
         "message": "Welcome to CareGuard AI",
         "status": "running",
         "documentation": "/docs",
+        "dashboard": "/dashboard",
     }

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>CareGuard AI — Verification workspace</title>
+  <link rel="stylesheet" href="/dashboard-assets/styles.css">
+  <script src="/dashboard-assets/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/dashboard"><span class="brand-mark" aria-hidden="true">+</span><span>CareGuard<span class="brand-ai"> AI</span></span></a>
+      <nav aria-label="Main navigation">
+        <a class="nav-active" href="/dashboard" aria-current="page">Workspace</a>
+        <a href="/docs">API reference<span aria-hidden="true"> ↗</span></a>
+        <a href="https://github.com/PushpaSamunuru/careguard-ai">Source<span aria-hidden="true"> ↗</span></a>
+      </nav>
+      <div class="environment"><span class="dot"></span> Synthetic demo</div>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><div class="eyebrow">Call-summary verification</div><h1>Review workspace</h1><p>Compare a generated summary against its source transcript.</p></div>
+      <button id="export" class="button secondary" type="button" disabled>↓ Export JSON</button>
+    </div>
+    <aside class="notice"><span class="notice-icon" aria-hidden="true">i</span><div><strong>Synthetic data only.</strong> Do not enter real patient information. This rule-based prototype is not clinically validated; an unflagged result does not establish accuracy.</div></aside>
+
+    <section class="card inputs-card" aria-labelledby="input-title">
+      <div class="section-header">
+        <div><h2 id="input-title">Source material</h2><p>Choose a synthetic case or enter your own synthetic text.</p></div>
+        <div class="scenario-control"><label for="scenario">Demo case</label><select id="scenario">
+          <option value="contradiction">Contradicted symptom</option>
+          <option value="unsupported">Unsupported claim</option>
+          <option value="ambiguous">Ambiguous mention</option>
+          <option value="mismatch">Category mismatch</option>
+          <option value="clean">No issues flagged</option>
+          <option value="custom">Custom input</option>
+        </select></div>
+      </div>
+      <div class="editors">
+        <div class="editor">
+          <div class="editor-heading"><label for="transcript">Call transcript</label><span class="tag neutral">SOURCE</span></div>
+          <textarea id="transcript" maxlength="20000" spellcheck="false" placeholder="Enter a synthetic call transcript…"></textarea>
+          <div class="editor-footer"><span>Reference text</span><span id="transcript-count">0 / 20,000</span></div>
+        </div>
+        <div class="editor">
+          <div class="editor-heading"><label for="summary">Generated summary</label><span class="tag neutral">AI OUTPUT</span></div>
+          <textarea id="summary" maxlength="20000" spellcheck="false" placeholder="Enter a synthetic AI summary…"></textarea>
+          <div class="editor-footer"><span>Text to verify</span><span id="summary-count">0 / 20,000</span></div>
+        </div>
+      </div>
+      <div class="action-row">
+        <div id="input-status" role="status" class="input-status">Ready to verify.</div>
+        <div class="actions"><button class="button subtle" id="clear" type="button">Clear</button><button class="button primary" id="verify" type="button">Verify summary <span aria-hidden="true">→</span></button></div>
+      </div>
+    </section>
+
+    <div id="error" class="error" role="alert" hidden></div>
+
+    <section id="result" aria-labelledby="result-title">
+      <div class="result-heading"><h2 id="result-title">Verification results</h2><span id="result-time" class="muted"></span></div>
+      <div id="empty" class="card empty"><div class="empty-symbol" aria-hidden="true">≋</div><div><h3>Ready for review</h3><p>Run verification to see findings and highlighted source evidence.</p></div></div>
+      <div id="result-content" hidden>
+        <div id="decision" class="decision" aria-live="polite">
+          <div class="decision-left"><div id="decision-icon" class="decision-icon" aria-hidden="true">!</div><div><h3 id="decision-title"></h3><p id="decision-text"></p></div></div>
+          <span id="decision-badge" class="decision-badge"></span>
+        </div>
+        <div class="metrics" aria-label="Finding counts">
+          <div class="metric card"><span>Contradicted</span><strong id="count-contradicted">0</strong><span class="metric-detail">Conflicting status</span></div>
+          <div class="metric card"><span>Unsupported</span><strong id="count-unsupported">0</strong><span class="metric-detail">Missing in source</span></div>
+          <div class="metric card"><span>Ambiguous</span><strong id="count-ambiguous">0</strong><span class="metric-detail">Uncertain or mixed</span></div>
+          <div class="metric card"><span>Category match</span><strong id="category-match" class="category-value">—</strong><span class="metric-detail">Call type comparison</span></div>
+        </div>
+        <div class="results-grid">
+          <section class="card findings-card" aria-labelledby="findings-title">
+            <div class="section-header compact"><div><h3 id="findings-title">Review findings</h3><p>Reasons returned by the verification API.</p></div></div>
+            <div id="findings" class="finding-list"></div>
+            <div class="classification"><h4>Call classification</h4><div><span>Transcript</span><strong id="transcript-category"></strong></div><div><span>Summary</span><strong id="summary-category"></strong></div></div>
+          </section>
+          <section class="card evidence-card" aria-labelledby="evidence-title">
+            <div class="section-header compact"><div><h3 id="evidence-title">Evidence comparison</h3><p>Matched mentions highlighted in their original context.</p></div></div>
+            <div class="legend"><span><i class="swatch contradicted"></i> Contradicted</span><span><i class="swatch unsupported"></i> Unsupported</span><span><i class="swatch ambiguous"></i> Ambiguous</span><span><i class="swatch matched"></i> Mention</span></div>
+            <div class="evidence-grid">
+              <div><h4>Transcript evidence</h4><div id="transcript-evidence" class="evidence-text"></div><ul id="transcript-mentions" class="mentions"></ul></div>
+              <div><h4>Summary evidence</h4><div id="summary-evidence" class="evidence-text"></div><ul id="summary-mentions" class="mentions"></ul></div>
+            </div>
+            <p class="evidence-note">Highlights are limited to recognized symptom mentions, not verified medical facts.</p>
+          </section>
+        </div>
+        <details class="card raw"><summary>Raw API response</summary><pre id="raw-json"></pre></details>
+      </div>
+    </section>
+    <footer><span>CareGuard AI · Verification prototype</span><span>Rule-based engine · No clinical validation</span></footer>
+  </main>
+</body>
+</html>

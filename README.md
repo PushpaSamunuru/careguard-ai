@@ -1,12 +1,25 @@
 # CareGuard AI
 
-**Healthcare Call-Summary Verification API** · **Rule-based prototype v0.3.0**
+**Healthcare Call-Summary Verification Workspace & API** · **Rule-based prototype v0.4.0**
 
 [Live API documentation](https://careguard-ai-3ibv.onrender.com/docs) · [GitHub source](https://github.com/PushpaSamunuru/careguard-ai)
 
 CareGuard AI is a Python and FastAPI prototype that compares call transcripts with AI-generated summaries, flags potential inconsistencies, and indicates when a human should review the result. It is designed as a *demonstration of verification and evaluation techniques* using synthetic examples.
 
 > **Important:** This is a limited, rule-based prototype, **not** a clinically validated tool or medical device. It is not intended for clinical decisions or production processing of protected health information. Do not submit real patient data to the publicly accessible demo.
+
+## Interactive review workspace
+
+V0.4 adds a responsive browser interface, served by the same FastAPI app at **`/dashboard`**. Start the app locally and visit http://127.0.0.1:8000/dashboard. The hosted dashboard will be available at the same path after v0.4 is deployed to Render.
+
+- Edit side-by-side synthetic transcript and summary inputs.
+- Choose a synthetic example covering contradiction, unsupported claims, ambiguity, category mismatch, or no rule-based flags.
+- Run the actual `POST /verify` endpoint; results are not hard-coded in the interface.
+- Inspect human-review findings, categories, and source-offset highlights.
+- Expand the raw API response or export the synthetic input and verification result as JSON.
+- Edits invalidate old results and disable export until the next verification succeeds.
+
+The dashboard does not persist inputs or reports in browser storage, and it makes no third-party requests. Exported reports contain both input texts. Do not enter or export real patient data. The backend remains a limited rule-based prototype.
 
 ## What it checks
 
@@ -92,6 +105,7 @@ The verification logic lives in `src/careguard/core.py` and the HTTP interface i
 | --- | --- | --- |
 | GET | `/` | Service information |
 | GET | `/health` | Basic health response |
+| GET | `/dashboard` | Interactive synthetic-data workspace |
 | POST | `/verify` | Compare transcript and summary |
 
 ## Run locally
@@ -123,7 +137,7 @@ python -m pip install -e ".[dev]"
 uvicorn careguard.api:app --reload
 ```
 
-Open http://127.0.0.1:8000/docs.
+Open http://127.0.0.1:8000/dashboard for the workspace or http://127.0.0.1:8000/docs for Swagger.
 
 ## Tests and evaluation
 
@@ -145,7 +159,19 @@ Local v0.3 verification:
 | Original | 13/13 | 13/13 | 5/5 | 5/5 |
 | Edge cases | 14/14 | 14/14 | 11/11 | 11/11 |
 
-**68 automated tests passed** locally. Regression test counts include the 27 dataset checks; these are not an additional independent benchmark. The edge cases were authored during development and all use one call category, so neither set establishes generalization, clinical reliability, or real-world effectiveness.
+**71 automated tests passed** locally in v0.4 (including 27 synthetic regression checks), up from 68 in v0.3. The new suite adds dashboard routing, static assets, and service-link coverage. Regression test counts include the 27 dataset checks; these are not an additional independent benchmark. The edge cases were authored during development and all use one call category, so neither set establishes generalization, clinical reliability, or real-world effectiveness.
+
+### Browser smoke test (optional)
+
+With the API running locally:
+
+```bash
+python -m pip install -e ".[browser]"
+python -m playwright install chromium
+python tests/browser_smoke.py --url http://127.0.0.1:8000
+```
+
+The smoke script exercises the five synthetic cases, source highlighting (including Unicode offsets), JSON export, stale-result invalidation, error recovery and mobile layout. It passed against the local FastAPI server using headless Chromium during v0.4 development.
 
 ## Limitations and future work
 
@@ -153,7 +179,7 @@ Local v0.3 verification:
 - Regex-based polarity checks can fail with negation scope, paraphrases, multiple speakers, or complex sentences.
 - Unknown categories are conservatively flagged for review.
 - No independent benchmark, clinical validation, authentication, or production patient-data safeguards.
-- Future improvements: independently authored diverse tests, stronger semantic verification and paraphrase coverage, an interactive synthetic-data review interface, and production safeguards. GitHub Actions runs the automated tests on pushes and pull requests targeting main.
+- Future improvements: independently authored diverse tests, stronger semantic verification and paraphrase coverage, independent benchmarking, deployment monitoring, and production safeguards. GitHub Actions runs the automated tests on pushes and pull requests targeting main.
 
 ## Project links
 
