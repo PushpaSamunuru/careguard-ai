@@ -1,0 +1,31 @@
+groups:
+  - name: careguard-demo
+    rules:
+      - alert: CareGuardUnavailable
+        expr: up{job="careguard"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: CareGuard metrics endpoint is unavailable.
+      - alert: CareGuardSemanticNotReady
+        expr: careguard_semantic_enabled{job="careguard"} == 1 and careguard_semantic_ready{job="careguard"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Configured semantic models are not ready.
+      - alert: CareGuardServerErrors
+        expr: sum(rate(careguard_http_requests_total{job="careguard",status_class="5xx",route="/verify"}[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Verification endpoint has sustained server errors.
+      - alert: CareGuardSemanticDegraded
+        expr: sum(rate(careguard_verifications_total{job="careguard",mode="hybrid",semantic_status=~"busy|unavailable"}[5m])) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Hybrid requests frequently fall back to rule-only review.

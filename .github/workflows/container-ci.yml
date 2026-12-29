@@ -1,0 +1,47 @@
+name: Container CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [rules, hybrid]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build selected image
+        run: docker build --target "${{ matrix.target }}" -t "careguard:${{ matrix.target }}" .
+      - name: Start restricted local container
+        run: |
+          docker run -d --name careguard-smoke --network bridge \
+            --security-opt no-new-privileges --cap-drop ALL \
+            -p 127.0.0.1:8000:8000 "careguard:${{ matrix.target }}"
+      - name: Test running service
+        run: python3 ci/smoke_service.py --mode "${{ matrix.target }}" --wait 180
+      - name: Verify non-root user
+        run: test "$(docker exec careguard-smoke id -u)" = "10001"
+      - name: Compose syntax
+        run: docker compose config --quiet
+      - name: Validate Prometheus configuration
+        if: matrix.target == 'rules'
+        run: |
+          docker run --rm --entrypoint /bin/promtool \
+            -v "$PWD/monitoring:/etc/prometheus:ro" prom/prometheus:v3.5.0 \
+            check config /etc/prometheus/prometheus.yml
+      - name: Collect diagnostics and clean up
+        if: always()
+        run: |
+          docker inspect --format '{{.State.Status}} exit={{.State.ExitCode}}' careguard-smoke || true
+          docker logs careguard-smoke || true
+          docker rm -f careguard-smoke || true

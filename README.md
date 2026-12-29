@@ -1,6 +1,6 @@
 # CareGuard AI
 
-**Healthcare Call-Summary Verification Workspace & API** · **Rule-based + optional semantic NLP prototype v0.6.0**
+**Healthcare Call-Summary Verification Workspace & API** · **Rule-based + optional semantic NLP prototype v0.7.0**
 
 [Live API documentation](https://careguard-ai-3ibv.onrender.com/docs) · [GitHub source](https://github.com/PushpaSamunuru/careguard-ai)
 
@@ -20,6 +20,12 @@ V0.4 adds a responsive browser interface, served by the same FastAPI app at **`/
 - Edits invalidate old results and disable export until the next verification succeeds.
 
 The dashboard does not persist inputs or reports in browser storage, and it makes no third-party requests. Exported reports contain both input texts. Do not enter or export real patient data. The default backend remains a limited rule-based prototype. Hybrid NLP is optional and explicitly disabled by default.
+
+## v0.7 — containerization, readiness and monitoring
+
+CareGuard now includes two Docker build targets (lightweight rules and offline CPU hybrid), a local Prometheus Compose stack, separate health/readiness probes, bounded request and inference metrics, content-free JSON event logging, a single hybrid request slot with explicit busy fallback, and optional bearer protection for metrics.
+
+See the [deployment and monitoring guide](docs/deployment.md) for architecture, Docker and Compose commands, PromQL, alert rules, hosting advice and resource limits. The existing rule-only API stays compatible. Container CI builds both targets and runs service smoke tests; it does not perform production deployment.
 
 ## v0.6 — advanced synthetic challenge evaluation
 
@@ -202,7 +208,9 @@ The verification logic lives in `src/careguard/core.py` and the HTTP interface i
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/` | Service information |
-| GET | `/health` | Basic health response |
+| GET | `/health` | Liveness response |
+| GET | `/ready` | Readiness (503 when configured semantic engine is not ready) |
+| GET | `/metrics` | Prometheus text metrics |
 | GET | `/dashboard` | Interactive synthetic-data workspace |
 | POST | `/verify` | Compare transcript and summary; optional `mode: "hybrid"` |
 | GET | `/semantic/status` | Whether semantic mode is configured on this process |
@@ -233,7 +241,7 @@ Install dependencies and launch the API:
 
 ```bash
 python -m pip install -e ".[dev]"
-uvicorn careguard.api:app --reload
+uvicorn careguard.api:app --reload --no-access-log
 ```
 
 Open http://127.0.0.1:8000/dashboard for the workspace or http://127.0.0.1:8000/docs for Swagger.
@@ -258,7 +266,7 @@ Local v0.3 verification:
 | Original | 13/13 | 13/13 | 5/5 | 5/5 |
 | Edge cases | 14/14 | 14/14 | 11/11 | 11/11 |
 
-**99 automated tests passed** locally in v0.6 (including 27 original/edge synthetic regressions), up from 88 in v0.5. The challenge tests verify dataset balance, pair identity, metric calculations, and report consistency; the 240-case model evaluation is run separately. Semantic orchestration unit tests use deterministic test doubles; the separate 16-case benchmark above runs real pretrained models. The suite also covers dashboard routing, static assets, and service-link coverage. Regression test counts include the 27 dataset checks; these are not an additional independent benchmark. The edge cases were authored during development and all use one call category, so neither set establishes generalization, clinical reliability, or real-world effectiveness.
+**108 automated tests passed** locally in v0.7, up from 99 in v0.6. Native rules and real offline hybrid service smoke tests and the real hybrid browser smoke test passed. Prometheus 3.5.0 successfully scraped the local service, and promtool validated the config (local target/path substitution) and all four alerts. The Docker image build and Compose execution require Docker-enabled CI; they were not run locally. The challenge tests verify dataset balance, pair identity, metric calculations, and report consistency; the 240-case model evaluation is run separately. Semantic orchestration unit tests use deterministic test doubles; the separate 16-case benchmark above runs real pretrained models. The suite also covers dashboard routing, static assets, and service-link coverage. Regression test counts include the 27 dataset checks; these are not an additional independent benchmark. The edge cases were authored during development and all use one call category, so neither set establishes generalization, clinical reliability, or real-world effectiveness.
 
 ### Browser smoke test (optional)
 

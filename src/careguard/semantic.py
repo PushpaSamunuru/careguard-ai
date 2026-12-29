@@ -29,6 +29,7 @@ MIN_SIMILARITY = 0.25
 SCORE_THRESHOLD = 0.80
 MIN_MARGIN = 0.15
 _MODEL_LOCK = Lock()
+_BACKEND_WARM = False
 
 
 @dataclass(frozen=True)
@@ -206,6 +207,23 @@ def _get_backend() -> TransformerBackend:
     return TransformerBackend(local_files_only=True)
 
 
+def backend_ready() -> bool:
+    """True only after real local inference completed successfully."""
+    return _BACKEND_WARM
+
+
+def prepare_backend() -> bool:
+    """Warm and validate cached weights with fixed synthetic text, never user input."""
+    global _BACKEND_WARM
+    try:
+        with _MODEL_LOCK:
+            analyze("Monthly check-in.", "Monthly check-in.", _get_backend())
+        _BACKEND_WARM = True
+    except Exception:
+        _BACKEND_WARM = False
+    return _BACKEND_WARM
+
+
 def model_metadata() -> dict:
     return {
         "embedding_model": EMBEDDING_MODEL, "embedding_revision": EMBEDDING_REVISION,
@@ -217,6 +235,7 @@ def model_metadata() -> dict:
 
 def verify_hybrid(transcript: str, summary: str, backend: SemanticBackend | None = None) -> dict:
     """Keep baseline flags; add semantic review or abstain if unavailable."""
+    global _BACKEND_WARM
     result = verify(transcript, summary)
     semantic = {"status": "unavailable", "claims": [], **model_metadata()}
     added = []
@@ -228,6 +247,8 @@ def verify_hybrid(transcript: str, summary: str, backend: SemanticBackend | None
             # One inference at a time per process; no request data in logs or caches.
             with _MODEL_LOCK:
                 claims = analyze(transcript, summary, backend if backend is not None else _get_backend())
+            if backend is None:
+                _BACKEND_WARM = True
             semantic.update(status="completed", claims=claims)
             labels = {claim["label"] for claim in claims}
             if "contradiction" in labels:
@@ -240,6 +261,8 @@ def verify_hybrid(transcript: str, summary: str, backend: SemanticBackend | None
             semantic.update(status="input_limit", message="Semantic input exceeds supported limits; rule checks ran.")
             added.append("semantic_unavailable")
         except Exception:
+            if backend is None:
+                _BACKEND_WARM = False
             semantic["message"] = "Semantic models or inference are unavailable; rule checks ran."
             added.append("semantic_unavailable")
     result["review_reasons"].extend(added)
