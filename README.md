@@ -1,6 +1,6 @@
 # CareGuard AI
 
-**Healthcare Call-Summary Verification Workspace & API** · **Rule-based prototype v0.4.0**
+**Healthcare Call-Summary Verification Workspace & API** · **Rule-based + optional semantic NLP prototype v0.5.0**
 
 [Live API documentation](https://careguard-ai-3ibv.onrender.com/docs) · [GitHub source](https://github.com/PushpaSamunuru/careguard-ai)
 
@@ -10,7 +10,7 @@ CareGuard AI is a Python and FastAPI prototype that compares call transcripts wi
 
 ## Interactive review workspace
 
-V0.4 adds a responsive browser interface, served by the same FastAPI app at **`/dashboard`**. Start the app locally and visit http://127.0.0.1:8000/dashboard. The hosted dashboard will be available at the same path after v0.4 is deployed to Render.
+V0.4 adds a responsive browser interface, served by the same FastAPI app at **`/dashboard`**. Start the app locally and visit http://127.0.0.1:8000/dashboard. The hosted dashboard uses the same path when the corresponding version is deployed to Render.
 
 - Edit side-by-side synthetic transcript and summary inputs.
 - Choose a synthetic example covering contradiction, unsupported claims, ambiguity, category mismatch, or no rule-based flags.
@@ -19,7 +19,77 @@ V0.4 adds a responsive browser interface, served by the same FastAPI app at **`/
 - Expand the raw API response or export the synthetic input and verification result as JSON.
 - Edits invalidate old results and disable export until the next verification succeeds.
 
-The dashboard does not persist inputs or reports in browser storage, and it makes no third-party requests. Exported reports contain both input texts. Do not enter or export real patient data. The backend remains a limited rule-based prototype.
+The dashboard does not persist inputs or reports in browser storage, and it makes no third-party requests. Exported reports contain both input texts. Do not enter or export real patient data. The default backend remains a limited rule-based prototype. Hybrid NLP is optional and explicitly disabled by default.
+
+## Optional v0.5 hybrid NLP verification
+
+**Pipeline:** split the summary into approximate sentence-level claims; retrieve up to three transcript sentences using normalized embedding cosine similarity; use directional NLI with the transcript as premise and summary as hypothesis; preserve all rule flags and add semantic review reasons.
+
+Pretrained models (pinned revisions in `src/careguard/semantic.py`):
+
+- [Sentence Transformers all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2): embedding retrieval.
+- [DeBERTa v3 xsmall NLI cross-encoder](https://huggingface.co/cross-encoder/nli-deberta-v3-xsmall): entailment, contradiction and neutral scores.
+
+The local CPU inference path uses safe tensors, disables remote model code, and loads cached weights only during requests. Weak, conflicting or missing evidence triggers uncertainty; hybrid model failures or disabled configuration explicitly require review rather than silently passing. The policy uses a cosine threshold of 0.25, NLI score threshold of 0.80, and margin of 0.15. These are experimental thresholds, not calibrated confidence guarantees. The pipeline rejects over-limit spans/token pairs instead of silently truncating. It is limited to 48 transcript spans, 12 summary spans, and 600 characters per span, plus each model's token limit.
+
+### Enable hybrid locally (optional)
+
+Run the existing installation first. On CPU, the tested PyTorch version is 2.9.1. The semantic extra caps PyTorch below 2.10 for compatibility with the selected NLI implementation.
+
+```bash
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -e ".[dev,semantic]"
+python -m careguard.semantic --download
+```
+
+Explicit model preparation requires internet access and downloads roughly 374 MB of model weights, plus tokenizers and dependencies. The models are then cached locally; no user input is sent to a model hosting API. Ensure the target server has enough memory and CPU for two models. Keep the lightweight rule-only deployment if resources are insufficient.
+
+**Linux/macOS:**
+
+```bash
+export CAREGUARD_SEMANTIC_ENABLED=1
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
+uvicorn careguard.api:app --host 127.0.0.1 --port 8000
+```
+
+**Windows PowerShell:**
+
+```powershell
+$env:CAREGUARD_SEMANTIC_ENABLED="1"
+$env:HF_HUB_OFFLINE="1"
+$env:TRANSFORMERS_OFFLINE="1"
+uvicorn careguard.api:app --host 127.0.0.1 --port 8000
+```
+
+Choose **Hybrid NLP** in the dashboard and try "Changed visit day (NLP)". Rule mode remains the default, and existing API clients are unchanged. To request hybrid verification explicitly:
+
+```json
+{
+  "transcript": "Monthly check-in. The caller will visit on Tuesday, not Friday.",
+  "summary": "Monthly check-in. The caller will visit on Friday.",
+  "mode": "hybrid"
+}
+```
+
+The hybrid response includes a `semantic` object with status, model identifiers/revisions, thresholds, per-sentence labels, exact source offsets, candidate cosine similarities and NLI scores. The original rule fields remain present. `semantic_unavailable` indicates that the requested transformer analysis did not complete.
+
+### Local model benchmark
+
+```bash
+python evaluate_semantic.py --output data/semantic_benchmark_results.json
+```
+
+Actual offline CPU model inference on 16 developer-authored synthetic cases (10 require review and 6 do not):
+
+| Review flag metric | Rules only | Hybrid NLP |
+| --- | --- | --- |
+| Correct cases | 7/16 | 16/16 |
+| Precision | 1/1 | 10/10 |
+| Recall | 1/10 | 10/10 |
+| F1 | 0.182 | 1.000 |
+
+Per-case results are in [semantic_benchmark_results.json](data/semantic_benchmark_results.json). The comparison targets limitations of the symptom-based rules, such as changed appointment dates and invented administrative details. It evaluates **binary review flags**, not the accuracy of every semantic label. The dataset was authored during development; these results do not establish generalization or clinical performance. A larger independent benchmark with complex/multispeaker cases and error analysis is still needed.
 
 ## What it checks
 
@@ -97,7 +167,7 @@ Synthetic transcript + generated summary
             JSON response
 ```
 
-The verification logic lives in `src/careguard/core.py` and the HTTP interface in `src/careguard/api.py`. The app uses deterministic regular-expression matching; it does **not** call an LLM for its verification decisions.
+The verification logic lives in `src/careguard/core.py` and the HTTP interface in `src/careguard/api.py`. The default rule engine uses deterministic regular-expression matching. In optional hybrid mode, two pretrained local transformer models retrieve candidate evidence and run sentence-level NLI; there is no generative LLM call or paid API.
 
 ## API endpoints
 
@@ -106,7 +176,8 @@ The verification logic lives in `src/careguard/core.py` and the HTTP interface i
 | GET | `/` | Service information |
 | GET | `/health` | Basic health response |
 | GET | `/dashboard` | Interactive synthetic-data workspace |
-| POST | `/verify` | Compare transcript and summary |
+| POST | `/verify` | Compare transcript and summary; optional `mode: "hybrid"` |
+| GET | `/semantic/status` | Whether semantic mode is configured on this process |
 
 ## Run locally
 
@@ -159,7 +230,7 @@ Local v0.3 verification:
 | Original | 13/13 | 13/13 | 5/5 | 5/5 |
 | Edge cases | 14/14 | 14/14 | 11/11 | 11/11 |
 
-**71 automated tests passed** locally in v0.4 (including 27 synthetic regression checks), up from 68 in v0.3. The new suite adds dashboard routing, static assets, and service-link coverage. Regression test counts include the 27 dataset checks; these are not an additional independent benchmark. The edge cases were authored during development and all use one call category, so neither set establishes generalization, clinical reliability, or real-world effectiveness.
+**88 automated tests passed** locally in v0.5 (including 27 original/edge synthetic regressions), up from 71 in v0.4. Semantic orchestration unit tests use deterministic test doubles; the separate 16-case benchmark above runs real pretrained models. The suite also covers dashboard routing, static assets, and service-link coverage. Regression test counts include the 27 dataset checks; these are not an additional independent benchmark. The edge cases were authored during development and all use one call category, so neither set establishes generalization, clinical reliability, or real-world effectiveness.
 
 ### Browser smoke test (optional)
 
@@ -171,7 +242,7 @@ python -m playwright install chromium
 python tests/browser_smoke.py --url http://127.0.0.1:8000
 ```
 
-The smoke script exercises the five synthetic cases, source highlighting (including Unicode offsets), JSON export, stale-result invalidation, error recovery and mobile layout. It passed against the local FastAPI server using headless Chromium during v0.4 development.
+The smoke script exercises five rule scenarios, the hybrid NLP case (or explicit unavailable fallback), source highlighting (including Unicode offsets), JSON export, stale-result invalidation, error recovery and mobile layout. For a server configured with cached models, add `--hybrid` to check real model inference.
 
 ## Limitations and future work
 
@@ -179,7 +250,7 @@ The smoke script exercises the five synthetic cases, source highlighting (includ
 - Regex-based polarity checks can fail with negation scope, paraphrases, multiple speakers, or complex sentences.
 - Unknown categories are conservatively flagged for review.
 - No independent benchmark, clinical validation, authentication, or production patient-data safeguards.
-- Future improvements: independently authored diverse tests, stronger semantic verification and paraphrase coverage, independent benchmarking, deployment monitoring, and production safeguards. GitHub Actions runs the automated tests on pushes and pull requests targeting main.
+- Future improvements: independently authored diverse and harder semantic tests, independent benchmarking, deployment monitoring, and production safeguards. GitHub Actions runs the automated tests on pushes and pull requests targeting main.
 
 ## Project links
 

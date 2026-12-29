@@ -1,15 +1,17 @@
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 from careguard.core import verify
+from careguard.semantic import enabled, verify_hybrid
 
 app = FastAPI(
     title="CareGuard AI",
     description="Synthetic-data call-summary verification prototype. Not for clinical use or real patient data.",
-    version="0.4.0",
+    version="0.5.0",
 )
 
 MAX_TEXT_LENGTH = 20_000
@@ -35,6 +37,7 @@ def dashboard():
 class VerificationRequest(BaseModel):
     transcript: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
     summary: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
+    mode: Literal["rules", "hybrid"] = "rules"
 
     @field_validator("transcript", "summary")
     @classmethod
@@ -50,8 +53,15 @@ def health():
     return {"status": "healthy"}
 
 
+@app.get("/semantic/status")
+def semantic_status():
+    return {"enabled": enabled()}
+
+
 @app.post("/verify")
 def verify_summary(request: VerificationRequest):
+    if request.mode == "hybrid":
+        return verify_hybrid(request.transcript, request.summary)
     return verify(request.transcript, request.summary)
 
 

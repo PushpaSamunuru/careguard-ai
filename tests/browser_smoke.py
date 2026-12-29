@@ -13,7 +13,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 
-def run(base_url, executable, screenshot_dir):
+def run(base_url, executable, screenshot_dir, hybrid):
     with sync_playwright() as playwright:
         launch = {"headless": True, "args": ["--no-sandbox"]}
         if executable:
@@ -82,6 +82,28 @@ def run(base_url, executable, screenshot_dir):
         expect(page.locator("#decision-title")).to_have_text("Human review required")
         expect(page.locator("#export")).to_be_enabled()
 
+        # A different-day case exercises the optional semantic mode and its
+        # explicit fail-closed behavior on a server without models enabled.
+        page.locator("#scenario").select_option("day_changed")
+        expect(page.locator("#mode")).to_have_value("hybrid")
+        page.locator("#verify").click()
+        expect(page.locator("#semantic-panel")).to_be_visible(timeout=30000)
+        expect(page.locator("#decision-title")).to_have_text("Human review required")
+        if hybrid:
+            expect(page.locator("#semantic-badge")).to_have_text("Completed")
+            expect(page.locator(".semantic-claim").last).to_contain_text("Contradiction")
+            expect(page.locator("#findings")).to_contain_text("Semantic contradiction")
+            if screenshot_dir:
+                page.screenshot(path=str(screenshot_dir / "dashboard-hybrid.png"), full_page=True)
+        else:
+            expect(page.locator("#semantic-badge")).to_have_text("Unavailable")
+            expect(page.locator("#findings")).to_contain_text("Semantic analysis unavailable")
+        page.locator("#mode").select_option("rules")
+        expect(page.locator("#result-content")).to_be_hidden()
+        page.locator("#scenario").select_option("contradiction")
+        page.locator("#verify").click()
+        expect(page.locator("#decision-title")).to_have_text("Human review required")
+
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         if screenshot_dir:
@@ -92,7 +114,7 @@ def run(base_url, executable, screenshot_dir):
         expect(page.locator("#error")).to_contain_text("Enter both")
         assert not errors, errors
         browser.close()
-    print("Browser smoke passed: five demos, export, safe Unicode evidence, stale results, failure/retry, mobile, clear and validation.")
+    print("Browser smoke passed: five rule demos, hybrid path, export, safe Unicode evidence, stale results, failure/retry, mobile, clear and validation.")
 
 
 if __name__ == "__main__":
@@ -100,5 +122,6 @@ if __name__ == "__main__":
     parser.add_argument("--url", default="http://127.0.0.1:8000")
     parser.add_argument("--executable")
     parser.add_argument("--screenshots", type=Path)
+    parser.add_argument("--hybrid", action="store_true", help="Expect real models enabled on the target server")
     args = parser.parse_args()
-    run(args.url, args.executable, args.screenshots)
+    run(args.url, args.executable, args.screenshots, args.hybrid)

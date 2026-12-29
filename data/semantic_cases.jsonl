@@ -1,0 +1,16 @@
+{"id": "exact", "transcript": "Monthly check-in. The caller will visit the office on Tuesday.", "summary": "Monthly check-in. The caller will visit the office on Tuesday.", "expected_review": false}
+{"id": "paraphrase", "transcript": "Monthly check-in. The caller asked to change their next visit.", "summary": "Monthly check-in. The caller requested a different visit time.", "expected_review": false}
+{"id": "day_changed", "transcript": "Monthly check-in. The caller will visit on Tuesday, not Friday.", "summary": "Monthly check-in. The caller will visit on Friday.", "expected_review": true}
+{"id": "transport", "transcript": "Monthly check-in. The caller said the neighbor will drive.", "summary": "Monthly check-in. The caller said the neighbor will drive.", "expected_review": false}
+{"id": "transport_invented", "transcript": "Monthly check-in. The caller asked about transportation.", "summary": "Monthly check-in. A taxi has already been booked.", "expected_review": true}
+{"id": "quantity_changed", "transcript": "Monthly check-in. The caller requested two copies of the form.", "summary": "Monthly check-in. The caller requested four copies of the form.", "expected_review": true}
+{"id": "arrival", "transcript": "Agency call. The caregiver arrived before noon.", "summary": "Agency call. The caregiver arrived before noon.", "expected_review": false}
+{"id": "negated_visit", "transcript": "Agency call. The caregiver did not visit today.", "summary": "Agency call. The caregiver visited today.", "expected_review": true}
+{"id": "agency_paraphrase", "transcript": "Agency call. The staffing coordinator confirmed the schedule.", "summary": "Agency call. The staffing coordinator confirmed the schedule.", "expected_review": false}
+{"id": "message_sent", "transcript": "Monthly check-in. The caller plans to send an email tomorrow.", "summary": "Monthly check-in. The caller already sent the email yesterday.", "expected_review": true}
+{"id": "unsupported_relationship", "transcript": "Monthly check-in. The caller will bring the documents.", "summary": "Monthly check-in. The caller's daughter will bring the documents.", "expected_review": true}
+{"id": "existing_rule_contradiction", "transcript": "Monthly check-in. The caller denies fever.", "summary": "Monthly check-in. The caller reports fever.", "expected_review": true}
+{"id": "existing_rule_consistent", "transcript": "Monthly check-in. The caller denies fever.", "summary": "Monthly check-in. The caller denies fever.", "expected_review": false}
+{"id": "unrelated_new_claim", "transcript": "Monthly check-in. The caller asked for the office hours.", "summary": "Monthly check-in. A payment was received.", "expected_review": true}
+{"id": "different_location", "transcript": "Monthly check-in. The meeting is at the north office, not the south office.", "summary": "Monthly check-in. The meeting is at the south office.", "expected_review": true}
+{"id": "request_not_completion", "transcript": "Monthly check-in. The caller asked to receive a copy of the form.", "summary": "Monthly check-in. A copy of the form was delivered to the caller.", "expected_review": true}
