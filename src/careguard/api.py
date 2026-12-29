@@ -35,7 +35,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="CareGuard AI",
     description="Synthetic-data call-summary verification prototype. Not for clinical use or real patient data.",
-    version="0.9.0",
+    version="1.0.0",
     lifespan=lifespan,
 )
 app.middleware("http")(observe_http)
@@ -220,6 +220,7 @@ def verify_batch(request: BatchVerificationRequest):
 def home():
     return {
         "message": "Welcome to CareGuard AI",
+        "version": app.version,
         "status": "running",
         "documentation": "/docs",
         "dashboard": "/dashboard",

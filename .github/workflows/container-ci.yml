@@ -29,6 +29,17 @@ jobs:
             -p 127.0.0.1:8000:8000 "careguard:${{ matrix.target }}"
       - name: Test running service
         run: python3 ci/smoke_service.py --mode "${{ matrix.target }}" --wait 180
+      - name: Run 240-case API release gate
+        env:
+          PYTHONPATH: src
+        run: python3 -m ci.release_gate --mode "${{ matrix.target }}" --output "gate-${{ matrix.target }}.json"
+      - name: Upload benchmark gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-gate-${{ matrix.target }}
+          path: gate-${{ matrix.target }}.json
+          if-no-files-found: ignore
       - name: Verify non-root user
         run: test "$(docker exec careguard-smoke id -u)" = "10001"
       - name: Compose syntax

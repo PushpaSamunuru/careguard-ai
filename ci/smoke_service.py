@@ -41,6 +41,7 @@ def wait_for_ready(base, wait):
 def run(base, mode, wait):
     wait_for_ready(base, wait)
     assert json.loads(request(base, "/health")[1]) == {"status": "healthy"}
+    assert json.loads(request(base, "/")[1])["version"] == "1.0.0"
     assert "Review workspace" in request(base, "/dashboard")[1]
     assert 'fetch("/verify"' in request(base, "/dashboard-assets/app.js")[1]
     assert "Batch review" in request(base, "/dashboard/batch")[1]
