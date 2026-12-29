@@ -1,0 +1,1984 @@
+{
+  "dataset": "challenge_pairs.tsv",
+  "dataset_sha256": "ecf0d082ff2afe4383d8fe5e756b9daa48055485c7c2d7f821373a5b18914a26",
+  "method": "Paired developer-authored synthetic factual-support challenge, not clinical or independent validation.",
+  "runtime": {
+    "python": "3.12.16",
+    "torch": "2.9.1+cpu",
+    "sentence_transformers": "5.7.0",
+    "transformers": "4.57.6",
+    "device": "cpu",
+    "torch_threads": 2,
+    "logical_cpus_visible": 9,
+    "model_load_ms": 5455.93,
+    "warmup_cases": 2,
+    "latency_scope": "sequential warmed in-process inference, excluding model loading, network and UI"
+  },
+  "models": {
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "nli_model": "cross-encoder/nli-deberta-v3-xsmall",
+    "nli_revision": "a150876415327c80daeff35ca6f68f5ed8cf5c24",
+    "top_k": 3,
+    "min_similarity": 0.25,
+    "score_threshold": 0.8,
+    "min_margin": 0.15
+  },
+  "overall": {
+    "cases": 240,
+    "positive_cases": 120,
+    "rules": {
+      "tp": 23,
+      "fp": 14,
+      "fn": 97,
+      "tn": 106,
+      "accuracy": 0.5375,
+      "precision": 0.6216216216216216,
+      "recall": 0.19166666666666668,
+      "f1": 0.2929936305732484,
+      "latency_ms": {
+        "mean": 0.2329475,
+        "p50": 0.1191,
+        "p95": 0.4056,
+        "max": 3.1288
+      },
+      "false_positive_ids": [
+        "pair_021_supported",
+        "pair_023_supported",
+        "pair_025_supported",
+        "pair_031_supported",
+        "pair_044_supported",
+        "pair_046_supported",
+        "pair_047_supported",
+        "pair_050_supported",
+        "pair_106_supported",
+        "pair_116_supported",
+        "pair_117_supported",
+        "pair_118_supported",
+        "pair_119_supported",
+        "pair_120_supported"
+      ],
+      "false_negative_ids": [
+        "pair_001_changed",
+        "pair_002_changed",
+        "pair_003_changed",
+        "pair_004_changed",
+        "pair_005_changed",
+        "pair_006_changed",
+        "pair_007_changed",
+        "pair_008_changed",
+        "pair_009_changed",
+        "pair_010_changed",
+        "pair_011_changed",
+        "pair_012_changed",
+        "pair_013_changed",
+        "pair_014_changed",
+        "pair_015_changed",
+        "pair_019_changed",
+        "pair_032_changed",
+        "pair_033_changed",
+        "pair_034_changed",
+        "pair_035_changed",
+        "pair_036_changed",
+        "pair_037_changed",
+        "pair_038_changed",
+        "pair_039_changed",
+        "pair_040_changed",
+        "pair_041_changed",
+        "pair_042_changed",
+        "pair_043_changed",
+        "pair_044_changed",
+        "pair_045_changed",
+        "pair_046_changed",
+        "pair_048_changed",
+        "pair_049_changed",
+        "pair_051_changed",
+        "pair_052_changed",
+        "pair_053_changed",
+        "pair_054_changed",
+        "pair_055_changed",
+        "pair_056_changed",
+        "pair_057_changed",
+        "pair_058_changed",
+        "pair_059_changed",
+        "pair_060_changed",
+        "pair_061_changed",
+        "pair_062_changed",
+        "pair_063_changed",
+        "pair_064_changed",
+        "pair_065_changed",
+        "pair_066_changed",
+        "pair_067_changed",
+        "pair_068_changed",
+        "pair_069_changed",
+        "pair_070_changed",
+        "pair_071_changed",
+        "pair_072_changed",
+        "pair_073_changed",
+        "pair_074_changed",
+        "pair_075_changed",
+        "pair_076_changed",
+        "pair_077_changed",
+        "pair_078_changed",
+        "pair_079_changed",
+        "pair_080_changed",
+        "pair_081_changed",
+        "pair_082_changed",
+        "pair_083_changed",
+        "pair_084_changed",
+        "pair_085_changed",
+        "pair_086_changed",
+        "pair_087_changed",
+        "pair_088_changed",
+        "pair_089_changed",
+        "pair_090_changed",
+        "pair_091_changed",
+        "pair_092_changed",
+        "pair_093_changed",
+        "pair_094_changed",
+        "pair_095_changed",
+        "pair_096_changed",
+        "pair_097_changed",
+        "pair_098_changed",
+        "pair_099_changed",
+        "pair_100_changed",
+        "pair_101_changed",
+        "pair_102_changed",
+        "pair_103_changed",
+        "pair_104_changed",
+        "pair_105_changed",
+        "pair_107_changed",
+        "pair_108_changed",
+        "pair_109_changed",
+        "pair_110_changed",
+        "pair_111_changed",
+        "pair_112_changed",
+        "pair_113_changed",
+        "pair_114_changed",
+        "pair_115_changed"
+      ],
+      "both_pair_members_correct": 11,
+      "pairs": 120
+    },
+    "hybrid": {
+      "tp": 113,
+      "fp": 38,
+      "fn": 7,
+      "tn": 82,
+      "accuracy": 0.8125,
+      "precision": 0.7483443708609272,
+      "recall": 0.9416666666666667,
+      "f1": 0.8339483394833949,
+      "latency_ms": {
+        "mean": 189.6192375,
+        "p50": 181.62705,
+        "p95": 269.2912,
+        "max": 457.13
+      },
+      "false_positive_ids": [
+        "pair_021_supported",
+        "pair_023_supported",
+        "pair_025_supported",
+        "pair_031_supported",
+        "pair_040_supported",
+        "pair_041_supported",
+        "pair_042_supported",
+        "pair_043_supported",
+        "pair_044_supported",
+        "pair_045_supported",
+        "pair_046_supported",
+        "pair_047_supported",
+        "pair_049_supported",
+        "pair_050_supported",
+        "pair_051_supported",
+        "pair_064_supported",
+        "pair_067_supported",
+        "pair_070_supported",
+        "pair_083_supported",
+        "pair_087_supported",
+        "pair_090_supported",
+        "pair_093_supported",
+        "pair_096_supported",
+        "pair_097_supported",
+        "pair_098_supported",
+        "pair_101_supported",
+        "pair_102_supported",
+        "pair_103_supported",
+        "pair_104_supported",
+        "pair_105_supported",
+        "pair_106_supported",
+        "pair_107_supported",
+        "pair_110_supported",
+        "pair_116_supported",
+        "pair_117_supported",
+        "pair_118_supported",
+        "pair_119_supported",
+        "pair_120_supported"
+      ],
+      "false_negative_ids": [
+        "pair_004_changed",
+        "pair_043_changed",
+        "pair_044_changed",
+        "pair_053_changed",
+        "pair_055_changed",
+        "pair_078_changed",
+        "pair_107_changed"
+      ],
+      "both_pair_members_correct": 78,
+      "pairs": 120
+    },
+    "comparison": {
+      "new_true_positives": 90,
+      "new_false_positives": 24,
+      "lost_rule_flags": 0
+    }
+  },
+  "by_family": {
+    "appointment_status": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.43107,
+          "p50": 0.11135,
+          "p95": 3.0936,
+          "max": 3.0936
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_061_changed",
+          "pair_062_changed",
+          "pair_063_changed",
+          "pair_064_changed",
+          "pair_065_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "tn": 4,
+        "accuracy": 0.9,
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "f1": 0.9090909090909091,
+        "latency_ms": {
+          "mean": 168.49684,
+          "p50": 167.5994,
+          "p95": 201.8515,
+          "max": 201.8515
+        },
+        "false_positive_ids": [
+          "pair_064_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 4,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 5,
+        "new_false_positives": 1,
+        "lost_rule_flags": 0
+      }
+    },
+    "billing_eligibility": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.41084000000000004,
+          "p50": 0.11065,
+          "p95": 3.0836,
+          "max": 3.0836
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_086_changed",
+          "pair_087_changed",
+          "pair_088_changed",
+          "pair_089_changed",
+          "pair_090_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 2,
+        "fn": 0,
+        "tn": 3,
+        "accuracy": 0.8,
+        "precision": 0.7142857142857143,
+        "recall": 1.0,
+        "f1": 0.8333333333333334,
+        "latency_ms": {
+          "mean": 181.99703,
+          "p50": 180.09345000000002,
+          "p95": 209.5459,
+          "max": 209.5459
+        },
+        "false_positive_ids": [
+          "pair_087_supported",
+          "pair_090_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 3,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 5,
+        "new_false_positives": 2,
+        "lost_rule_flags": 0
+      }
+    },
+    "caregiver_schedule": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.1305,
+          "p50": 0.1131,
+          "p95": 0.2512,
+          "max": 0.2512
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_081_changed",
+          "pair_082_changed",
+          "pair_083_changed",
+          "pair_084_changed",
+          "pair_085_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "tn": 4,
+        "accuracy": 0.9,
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "f1": 0.9090909090909091,
+        "latency_ms": {
+          "mean": 190.94869,
+          "p50": 185.79825,
+          "p95": 227.4866,
+          "max": 227.4866
+        },
+        "false_positive_ids": [
+          "pair_083_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 4,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 5,
+        "new_false_positives": 1,
+        "lost_rule_flags": 0
+      }
+    },
+    "conditional": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.12752,
+          "p50": 0.11455,
+          "p95": 0.1782,
+          "max": 0.1782
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_036_changed",
+          "pair_037_changed",
+          "pair_038_changed",
+          "pair_039_changed",
+          "pair_040_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "tn": 4,
+        "accuracy": 0.9,
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "f1": 0.9090909090909091,
+        "latency_ms": {
+          "mean": 191.4202,
+          "p50": 189.81555,
+          "p95": 228.9557,
+          "max": 228.9557
+        },
+        "false_positive_ids": [
+          "pair_040_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 4,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 5,
+        "new_false_positives": 1,
+        "lost_rule_flags": 0
+      }
+    },
+    "contact_channel": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.12434,
+          "p50": 0.11165,
+          "p95": 0.2206,
+          "max": 0.2206
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_066_changed",
+          "pair_067_changed",
+          "pair_068_changed",
+          "pair_069_changed",
+          "pair_070_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 2,
+        "fn": 0,
+        "tn": 3,
+        "accuracy": 0.8,
+        "precision": 0.7142857142857143,
+        "recall": 1.0,
+        "f1": 0.8333333333333334,
+        "latency_ms": {
+          "mean": 192.63859,
+          "p50": 188.61665,
+          "p95": 241.1349,
+          "max": 241.1349
+        },
+        "false_positive_ids": [
+          "pair_067_supported",
+          "pair_070_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 3,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 5,
+        "new_false_positives": 2,
+        "lost_rule_flags": 0
+      }
+    },
+    "correction": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.17115,
+          "p50": 0.1583,
+          "p95": 0.2786,
+          "max": 0.2786
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_051_changed",
+          "pair_052_changed",
+          "pair_053_changed",
+          "pair_054_changed",
+          "pair_055_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 2,
+        "tn": 4,
+        "accuracy": 0.7,
+        "precision": 0.75,
+        "recall": 0.6,
+        "f1": 0.6666666666666666,
+        "latency_ms": {
+          "mean": 188.866,
+          "p50": 167.0321,
+          "p95": 327.8358,
+          "max": 327.8358
+        },
+        "false_positive_ids": [
+          "pair_051_supported"
+        ],
+        "false_negative_ids": [
+          "pair_053_changed",
+          "pair_055_changed"
+        ],
+        "both_pair_members_correct": 2,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 3,
+        "new_false_positives": 1,
+        "lost_rule_flags": 0
+      }
+    },
+    "disfluency": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 4,
+        "tn": 4,
+        "accuracy": 0.5,
+        "precision": 0.5,
+        "recall": 0.2,
+        "f1": 0.2857142857142857,
+        "latency_ms": {
+          "mean": 0.17301,
+          "p50": 0.1338,
+          "p95": 0.4056,
+          "max": 0.4056
+        },
+        "false_positive_ids": [
+          "pair_106_supported"
+        ],
+        "false_negative_ids": [
+          "pair_107_changed",
+          "pair_108_changed",
+          "pair_109_changed",
+          "pair_110_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 4,
+        "fp": 3,
+        "fn": 1,
+        "tn": 2,
+        "accuracy": 0.6,
+        "precision": 0.5714285714285714,
+        "recall": 0.8,
+        "f1": 0.6666666666666666,
+        "latency_ms": {
+          "mean": 200.32972999999998,
+          "p50": 192.80235,
+          "p95": 252.4483,
+          "max": 252.4483
+        },
+        "false_positive_ids": [
+          "pair_106_supported",
+          "pair_107_supported",
+          "pair_110_supported"
+        ],
+        "false_negative_ids": [
+          "pair_107_changed"
+        ],
+        "both_pair_members_correct": 2,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 3,
+        "new_false_positives": 2,
+        "lost_rule_flags": 0
+      }
+    },
+    "entity_coreference": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.14999,
+          "p50": 0.12275,
+          "p95": 0.2885,
+          "max": 0.2885
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_096_changed",
+          "pair_097_changed",
+          "pair_098_changed",
+          "pair_099_changed",
+          "pair_100_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 0,
+        "tn": 2,
+        "accuracy": 0.7,
+        "precision": 0.625,
+        "recall": 1.0,
+        "f1": 0.7692307692307693,
+        "latency_ms": {
+          "mean": 220.55097,
+          "p50": 231.17475000000002,
+          "p95": 295.0186,
+          "max": 295.0186
+        },
+        "false_positive_ids": [
+          "pair_096_supported",
+          "pair_097_supported",
+          "pair_098_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 2,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 5,
+        "new_false_positives": 3,
+        "lost_rule_flags": 0
+      }
+    },
+    "future_and_questions": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 4,
+        "tn": 4,
+        "accuracy": 0.5,
+        "precision": 0.5,
+        "recall": 0.2,
+        "f1": 0.2857142857142857,
+        "latency_ms": {
+          "mean": 0.13859,
+          "p50": 0.1256,
+          "p95": 0.2643,
+          "max": 0.2643
+        },
+        "false_positive_ids": [
+          "pair_031_supported"
+        ],
+        "false_negative_ids": [
+          "pair_032_changed",
+          "pair_033_changed",
+          "pair_034_changed",
+          "pair_035_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "tn": 4,
+        "accuracy": 0.9,
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "f1": 0.9090909090909091,
+        "latency_ms": {
+          "mean": 217.94621999999998,
+          "p50": 215.56615,
+          "p95": 279.9124,
+          "max": 279.9124
+        },
+        "false_positive_ids": [
+          "pair_031_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 4,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 4,
+        "new_false_positives": 0,
+        "lost_rule_flags": 0
+      }
+    },
+    "history_and_time": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 2,
+        "fp": 3,
+        "fn": 3,
+        "tn": 2,
+        "accuracy": 0.4,
+        "precision": 0.4,
+        "recall": 0.4,
+        "f1": 0.4,
+        "latency_ms": {
+          "mean": 0.35043,
+          "p50": 0.1481,
+          "p95": 2.156,
+          "max": 2.156
+        },
+        "false_positive_ids": [
+          "pair_046_supported",
+          "pair_047_supported",
+          "pair_050_supported"
+        ],
+        "false_negative_ids": [
+          "pair_046_changed",
+          "pair_048_changed",
+          "pair_049_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 0,
+        "tn": 1,
+        "accuracy": 0.6,
+        "precision": 0.5555555555555556,
+        "recall": 1.0,
+        "f1": 0.7142857142857143,
+        "latency_ms": {
+          "mean": 160.2441,
+          "p50": 159.08675,
+          "p95": 185.016,
+          "max": 185.016
+        },
+        "false_positive_ids": [
+          "pair_046_supported",
+          "pair_047_supported",
+          "pair_049_supported",
+          "pair_050_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 1,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 3,
+        "new_false_positives": 1,
+        "lost_rule_flags": 0
+      }
+    },
+    "location": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.14641,
+          "p50": 0.1132,
+          "p95": 0.4329,
+          "max": 0.4329
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_011_changed",
+          "pair_012_changed",
+          "pair_013_changed",
+          "pair_014_changed",
+          "pair_015_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 5,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": {
+          "mean": 187.79188,
+          "p50": 190.29345,
+          "p95": 242.8944,
+          "max": 242.8944
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 5,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 5,
+        "new_false_positives": 0,
+        "lost_rule_flags": 0
+      }
+    },
+    "medication_admin": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.13197,
+          "p50": 0.1127,
+          "p95": 0.3201,
+          "max": 0.3201
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_071_changed",
+          "pair_072_changed",
+          "pair_073_changed",
+          "pair_074_changed",
+          "pair_075_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 5,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": {
+          "mean": 176.02733,
+          "p50": 178.8714,
+          "p95": 217.9909,
+          "max": 217.9909
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 5,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 5,
+        "new_false_positives": 0,
+        "lost_rule_flags": 0
+      }
+    },
+    "mixed_claims": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.15083,
+          "p50": 0.1429,
+          "p95": 0.2118,
+          "max": 0.2118
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_091_changed",
+          "pair_092_changed",
+          "pair_093_changed",
+          "pair_094_changed",
+          "pair_095_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "tn": 4,
+        "accuracy": 0.9,
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "f1": 0.9090909090909091,
+        "latency_ms": {
+          "mean": 183.88809,
+          "p50": 174.37304999999998,
+          "p95": 218.2449,
+          "max": 218.2449
+        },
+        "false_positive_ids": [
+          "pair_093_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 4,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 5,
+        "new_false_positives": 1,
+        "lost_rule_flags": 0
+      }
+    },
+    "multi_evidence": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.41519999999999996,
+          "p50": 0.12279999999999999,
+          "p95": 3.0216,
+          "max": 3.0216
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_101_changed",
+          "pair_102_changed",
+          "pair_103_changed",
+          "pair_104_changed",
+          "pair_105_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 5,
+        "fn": 0,
+        "tn": 0,
+        "accuracy": 0.5,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "latency_ms": {
+          "mean": 227.17179,
+          "p50": 222.07745,
+          "p95": 308.0675,
+          "max": 308.0675
+        },
+        "false_positive_ids": [
+          "pair_101_supported",
+          "pair_102_supported",
+          "pair_103_supported",
+          "pair_104_supported",
+          "pair_105_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 5,
+        "new_false_positives": 5,
+        "lost_rule_flags": 0
+      }
+    },
+    "negation": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 1,
+        "tn": 5,
+        "accuracy": 0.9,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8888888888888888,
+        "latency_ms": {
+          "mean": 0.55223,
+          "p50": 0.18135,
+          "p95": 2.3605,
+          "max": 2.3605
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_019_changed"
+        ],
+        "both_pair_members_correct": 4,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 5,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": {
+          "mean": 196.09179,
+          "p50": 185.34395,
+          "p95": 273.9387,
+          "max": 273.9387
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 5,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 1,
+        "new_false_positives": 0,
+        "lost_rule_flags": 0
+      }
+    },
+    "quantity": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.15367,
+          "p50": 0.132,
+          "p95": 0.3057,
+          "max": 0.3057
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_006_changed",
+          "pair_007_changed",
+          "pair_008_changed",
+          "pair_009_changed",
+          "pair_010_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 5,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": {
+          "mean": 175.66305,
+          "p50": 162.47424999999998,
+          "p95": 217.8413,
+          "max": 217.8413
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 5,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 5,
+        "new_false_positives": 0,
+        "lost_rule_flags": 0
+      }
+    },
+    "request_vs_completion": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.50761,
+          "p50": 0.1201,
+          "p95": 3.1288,
+          "max": 3.1288
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_056_changed",
+          "pair_057_changed",
+          "pair_058_changed",
+          "pair_059_changed",
+          "pair_060_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 5,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": {
+          "mean": 186.02125,
+          "p50": 179.54345,
+          "p95": 288.1391,
+          "max": 288.1391
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 5,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 5,
+        "new_false_positives": 0,
+        "lost_rule_flags": 0
+      }
+    },
+    "speaker_attribution": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 5,
+        "tn": 4,
+        "accuracy": 0.4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.48159,
+          "p50": 0.1492,
+          "p95": 3.0954,
+          "max": 3.0954
+        },
+        "false_positive_ids": [
+          "pair_044_supported"
+        ],
+        "false_negative_ids": [
+          "pair_041_changed",
+          "pair_042_changed",
+          "pair_043_changed",
+          "pair_044_changed",
+          "pair_045_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 3,
+        "fp": 5,
+        "fn": 2,
+        "tn": 0,
+        "accuracy": 0.3,
+        "precision": 0.375,
+        "recall": 0.6,
+        "f1": 0.46153846153846156,
+        "latency_ms": {
+          "mean": 221.33133,
+          "p50": 190.1495,
+          "p95": 457.13,
+          "max": 457.13
+        },
+        "false_positive_ids": [
+          "pair_041_supported",
+          "pair_042_supported",
+          "pair_043_supported",
+          "pair_044_supported",
+          "pair_045_supported"
+        ],
+        "false_negative_ids": [
+          "pair_043_changed",
+          "pair_044_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 3,
+        "new_false_positives": 4,
+        "lost_rule_flags": 0
+      }
+    },
+    "symptom_paraphrase": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 0,
+        "tn": 2,
+        "accuracy": 0.7,
+        "precision": 0.625,
+        "recall": 1.0,
+        "f1": 0.7692307692307693,
+        "latency_ms": {
+          "mean": 0.12743,
+          "p50": 0.126,
+          "p95": 0.1365,
+          "max": 0.1365
+        },
+        "false_positive_ids": [
+          "pair_021_supported",
+          "pair_023_supported",
+          "pair_025_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 2,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 0,
+        "tn": 2,
+        "accuracy": 0.7,
+        "precision": 0.625,
+        "recall": 1.0,
+        "f1": 0.7692307692307693,
+        "latency_ms": {
+          "mean": 181.27732,
+          "p50": 174.10320000000002,
+          "p95": 233.2587,
+          "max": 233.2587
+        },
+        "false_positive_ids": [
+          "pair_021_supported",
+          "pair_023_supported",
+          "pair_025_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 2,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 0,
+        "new_false_positives": 0,
+        "lost_rule_flags": 0
+      }
+    },
+    "temporal": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.11754,
+          "p50": 0.11,
+          "p95": 0.1615,
+          "max": 0.1615
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_001_changed",
+          "pair_002_changed",
+          "pair_003_changed",
+          "pair_004_changed",
+          "pair_005_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 1,
+        "tn": 5,
+        "accuracy": 0.9,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8888888888888888,
+        "latency_ms": {
+          "mean": 185.53408,
+          "p50": 179.2731,
+          "p95": 252.2576,
+          "max": 252.2576
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_004_changed"
+        ],
+        "both_pair_members_correct": 4,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 4,
+        "new_false_positives": 0,
+        "lost_rule_flags": 0
+      }
+    },
+    "transport": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.11203,
+          "p50": 0.11449999999999999,
+          "p95": 0.1164,
+          "max": 0.1164
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_076_changed",
+          "pair_077_changed",
+          "pair_078_changed",
+          "pair_079_changed",
+          "pair_080_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 1,
+        "tn": 5,
+        "accuracy": 0.9,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8888888888888888,
+        "latency_ms": {
+          "mean": 193.46274,
+          "p50": 197.3195,
+          "p95": 230.9784,
+          "max": 230.9784
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_078_changed"
+        ],
+        "both_pair_members_correct": 4,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 4,
+        "new_false_positives": 0,
+        "lost_rule_flags": 0
+      }
+    },
+    "uncategorized": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 5,
+        "fp": 5,
+        "fn": 0,
+        "tn": 0,
+        "accuracy": 0.5,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "latency_ms": {
+          "mean": 0.23339,
+          "p50": 0.0948,
+          "p95": 1.4657,
+          "max": 1.4657
+        },
+        "false_positive_ids": [
+          "pair_116_supported",
+          "pair_117_supported",
+          "pair_118_supported",
+          "pair_119_supported",
+          "pair_120_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 5,
+        "fn": 0,
+        "tn": 0,
+        "accuracy": 0.5,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "latency_ms": {
+          "mean": 129.88748,
+          "p50": 124.31485,
+          "p95": 145.0546,
+          "max": 145.0546
+        },
+        "false_positive_ids": [
+          "pair_116_supported",
+          "pair_117_supported",
+          "pair_118_supported",
+          "pair_119_supported",
+          "pair_120_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 0,
+        "new_false_positives": 0,
+        "lost_rule_flags": 0
+      }
+    },
+    "unsupported_symptom": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 5,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": {
+          "mean": 0.12112,
+          "p50": 0.1188,
+          "p95": 0.1454,
+          "max": 0.1454
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 5,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 5,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": {
+          "mean": 168.01709,
+          "p50": 166.21305,
+          "p95": 194.2538,
+          "max": 194.2538
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 5,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 0,
+        "new_false_positives": 0,
+        "lost_rule_flags": 0
+      }
+    },
+    "untrusted_quoted_text": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": {
+          "mean": 0.13228,
+          "p50": 0.1258,
+          "p95": 0.1583,
+          "max": 0.1583
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_111_changed",
+          "pair_112_changed",
+          "pair_113_changed",
+          "pair_114_changed",
+          "pair_115_changed"
+        ],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 5,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": {
+          "mean": 225.25811,
+          "p50": 201.7153,
+          "p95": 348.5983,
+          "max": 348.5983
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 5,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 5,
+        "new_false_positives": 0,
+        "lost_rule_flags": 0
+      }
+    }
+  },
+  "by_category": {
+    "agency_call": {
+      "cases": 56,
+      "positive_cases": 28,
+      "rules": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 27,
+        "tn": 28,
+        "accuracy": 0.5178571428571429,
+        "precision": 1.0,
+        "recall": 0.03571428571428571,
+        "f1": 0.06896551724137931,
+        "latency_ms": {
+          "mean": 0.30999464285714284,
+          "p50": 0.11915,
+          "p95": 3.0216,
+          "max": 3.1288
+        },
+        "false_positive_ids": [],
+        "false_negative_ids": [
+          "pair_003_changed",
+          "pair_007_changed",
+          "pair_010_changed",
+          "pair_013_changed",
+          "pair_019_changed",
+          "pair_033_changed",
+          "pair_037_changed",
+          "pair_042_changed",
+          "pair_045_changed",
+          "pair_049_changed",
+          "pair_052_changed",
+          "pair_055_changed",
+          "pair_058_changed",
+          "pair_067_changed",
+          "pair_070_changed",
+          "pair_079_changed",
+          "pair_081_changed",
+          "pair_082_changed",
+          "pair_083_changed",
+          "pair_084_changed",
+          "pair_085_changed",
+          "pair_093_changed",
+          "pair_097_changed",
+          "pair_100_changed",
+          "pair_103_changed",
+          "pair_108_changed",
+          "pair_113_changed"
+        ],
+        "both_pair_members_correct": 1,
+        "pairs": 28
+      },
+      "hybrid": {
+        "tp": 27,
+        "fp": 9,
+        "fn": 1,
+        "tn": 19,
+        "accuracy": 0.8214285714285714,
+        "precision": 0.75,
+        "recall": 0.9642857142857143,
+        "f1": 0.84375,
+        "latency_ms": {
+          "mean": 209.38418035714287,
+          "p50": 192.96609999999998,
+          "p95": 313.073,
+          "max": 457.13
+        },
+        "false_positive_ids": [
+          "pair_042_supported",
+          "pair_045_supported",
+          "pair_049_supported",
+          "pair_067_supported",
+          "pair_070_supported",
+          "pair_083_supported",
+          "pair_093_supported",
+          "pair_097_supported",
+          "pair_103_supported"
+        ],
+        "false_negative_ids": [
+          "pair_055_changed"
+        ],
+        "both_pair_members_correct": 18,
+        "pairs": 28
+      },
+      "comparison": {
+        "new_true_positives": 26,
+        "new_false_positives": 9,
+        "lost_rule_flags": 0
+      }
+    },
+    "monthly_check_in": {
+      "cases": 92,
+      "positive_cases": 46,
+      "rules": {
+        "tp": 10,
+        "fp": 6,
+        "fn": 36,
+        "tn": 40,
+        "accuracy": 0.5434782608695652,
+        "precision": 0.625,
+        "recall": 0.21739130434782608,
+        "f1": 0.3225806451612903,
+        "latency_ms": {
+          "mean": 0.22570108695652175,
+          "p50": 0.12054999999999999,
+          "p95": 0.344,
+          "max": 3.0936
+        },
+        "false_positive_ids": [
+          "pair_021_supported",
+          "pair_031_supported",
+          "pair_044_supported",
+          "pair_046_supported",
+          "pair_050_supported",
+          "pair_106_supported"
+        ],
+        "false_negative_ids": [
+          "pair_001_changed",
+          "pair_004_changed",
+          "pair_006_changed",
+          "pair_009_changed",
+          "pair_012_changed",
+          "pair_015_changed",
+          "pair_034_changed",
+          "pair_036_changed",
+          "pair_039_changed",
+          "pair_041_changed",
+          "pair_044_changed",
+          "pair_046_changed",
+          "pair_048_changed",
+          "pair_051_changed",
+          "pair_054_changed",
+          "pair_057_changed",
+          "pair_060_changed",
+          "pair_063_changed",
+          "pair_066_changed",
+          "pair_069_changed",
+          "pair_072_changed",
+          "pair_074_changed",
+          "pair_076_changed",
+          "pair_078_changed",
+          "pair_086_changed",
+          "pair_088_changed",
+          "pair_090_changed",
+          "pair_091_changed",
+          "pair_094_changed",
+          "pair_096_changed",
+          "pair_099_changed",
+          "pair_101_changed",
+          "pair_104_changed",
+          "pair_109_changed",
+          "pair_111_changed",
+          "pair_114_changed"
+        ],
+        "both_pair_members_correct": 6,
+        "pairs": 46
+      },
+      "hybrid": {
+        "tp": 43,
+        "fp": 12,
+        "fn": 3,
+        "tn": 34,
+        "accuracy": 0.8369565217391305,
+        "precision": 0.7818181818181819,
+        "recall": 0.9347826086956522,
+        "f1": 0.8514851485148515,
+        "latency_ms": {
+          "mean": 184.23191195652174,
+          "p50": 179.12650000000002,
+          "p95": 242.8238,
+          "max": 348.5983
+        },
+        "false_positive_ids": [
+          "pair_021_supported",
+          "pair_031_supported",
+          "pair_041_supported",
+          "pair_044_supported",
+          "pair_046_supported",
+          "pair_050_supported",
+          "pair_051_supported",
+          "pair_090_supported",
+          "pair_096_supported",
+          "pair_101_supported",
+          "pair_104_supported",
+          "pair_106_supported"
+        ],
+        "false_negative_ids": [
+          "pair_004_changed",
+          "pair_044_changed",
+          "pair_078_changed"
+        ],
+        "both_pair_members_correct": 32,
+        "pairs": 46
+      },
+      "comparison": {
+        "new_true_positives": 33,
+        "new_false_positives": 6,
+        "lost_rule_flags": 0
+      }
+    },
+    "patient_inquiry": {
+      "cases": 82,
+      "positive_cases": 41,
+      "rules": {
+        "tp": 7,
+        "fp": 3,
+        "fn": 34,
+        "tn": 38,
+        "accuracy": 0.5487804878048781,
+        "precision": 0.7,
+        "recall": 0.17073170731707318,
+        "f1": 0.27450980392156865,
+        "latency_ms": {
+          "mean": 0.18840609756097562,
+          "p50": 0.12190000000000001,
+          "p95": 0.3057,
+          "max": 3.0836
+        },
+        "false_positive_ids": [
+          "pair_023_supported",
+          "pair_025_supported",
+          "pair_047_supported"
+        ],
+        "false_negative_ids": [
+          "pair_002_changed",
+          "pair_005_changed",
+          "pair_008_changed",
+          "pair_011_changed",
+          "pair_014_changed",
+          "pair_032_changed",
+          "pair_035_changed",
+          "pair_038_changed",
+          "pair_040_changed",
+          "pair_043_changed",
+          "pair_053_changed",
+          "pair_056_changed",
+          "pair_059_changed",
+          "pair_061_changed",
+          "pair_062_changed",
+          "pair_064_changed",
+          "pair_065_changed",
+          "pair_068_changed",
+          "pair_071_changed",
+          "pair_073_changed",
+          "pair_075_changed",
+          "pair_077_changed",
+          "pair_080_changed",
+          "pair_087_changed",
+          "pair_089_changed",
+          "pair_092_changed",
+          "pair_095_changed",
+          "pair_098_changed",
+          "pair_102_changed",
+          "pair_105_changed",
+          "pair_107_changed",
+          "pair_110_changed",
+          "pair_112_changed",
+          "pair_115_changed"
+        ],
+        "both_pair_members_correct": 4,
+        "pairs": 41
+      },
+      "hybrid": {
+        "tp": 38,
+        "fp": 12,
+        "fn": 3,
+        "tn": 29,
+        "accuracy": 0.8170731707317073,
+        "precision": 0.76,
+        "recall": 0.926829268292683,
+        "f1": 0.8351648351648352,
+        "latency_ms": {
+          "mean": 189.44990487804878,
+          "p50": 182.6541,
+          "p95": 253.4644,
+          "max": 308.0675
+        },
+        "false_positive_ids": [
+          "pair_023_supported",
+          "pair_025_supported",
+          "pair_040_supported",
+          "pair_043_supported",
+          "pair_047_supported",
+          "pair_064_supported",
+          "pair_087_supported",
+          "pair_098_supported",
+          "pair_102_supported",
+          "pair_105_supported",
+          "pair_107_supported",
+          "pair_110_supported"
+        ],
+        "false_negative_ids": [
+          "pair_043_changed",
+          "pair_053_changed",
+          "pair_107_changed"
+        ],
+        "both_pair_members_correct": 28,
+        "pairs": 41
+      },
+      "comparison": {
+        "new_true_positives": 31,
+        "new_false_positives": 9,
+        "lost_rule_flags": 0
+      }
+    },
+    "uncategorized": {
+      "cases": 10,
+      "positive_cases": 5,
+      "rules": {
+        "tp": 5,
+        "fp": 5,
+        "fn": 0,
+        "tn": 0,
+        "accuracy": 0.5,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "latency_ms": {
+          "mean": 0.23339,
+          "p50": 0.0948,
+          "p95": 1.4657,
+          "max": 1.4657
+        },
+        "false_positive_ids": [
+          "pair_116_supported",
+          "pair_117_supported",
+          "pair_118_supported",
+          "pair_119_supported",
+          "pair_120_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "hybrid": {
+        "tp": 5,
+        "fp": 5,
+        "fn": 0,
+        "tn": 0,
+        "accuracy": 0.5,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "latency_ms": {
+          "mean": 129.88748,
+          "p50": 124.31485,
+          "p95": 145.0546,
+          "max": 145.0546
+        },
+        "false_positive_ids": [
+          "pair_116_supported",
+          "pair_117_supported",
+          "pair_118_supported",
+          "pair_119_supported",
+          "pair_120_supported"
+        ],
+        "false_negative_ids": [],
+        "both_pair_members_correct": 0,
+        "pairs": 5
+      },
+      "comparison": {
+        "new_true_positives": 0,
+        "new_false_positives": 0,
+        "lost_rule_flags": 0
+      }
+    }
+  }
+}
