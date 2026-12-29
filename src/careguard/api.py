@@ -12,7 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from careguard.core import verify
 from careguard.monitoring import REGISTRY, event, observe_engine, observe_http, observe_verification
@@ -35,12 +35,14 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="CareGuard AI",
     description="Synthetic-data call-summary verification prototype. Not for clinical use or real patient data.",
-    version="0.7.0",
+    version="0.8.0",
     lifespan=lifespan,
 )
 app.middleware("http")(observe_http)
 
 MAX_TEXT_LENGTH = 20_000
+MAX_BATCH_ITEMS = 10
+MAX_BATCH_TEXT_LENGTH = 80_000
 DASHBOARD_DIR = Path(__file__).with_name("dashboard")
 app.mount("/dashboard-assets", StaticFiles(directory=DASHBOARD_DIR), name="dashboard-assets")
 
@@ -50,8 +52,12 @@ async def validation_error(request: Request, exc: RequestValidationError):
     # FastAPI's default 422 payload may echo invalid input. Return field locations
     # and bounded error descriptions without any original values or context.
     errors = []
-    for error in exc.errors():
-        location = [part for part in error.get("loc", ()) if part in {"body", "transcript", "summary", "mode"}]
+    for error in exc.errors()[:MAX_BATCH_ITEMS * 2]:
+        location = [
+            part for part in error.get("loc", ())
+            if (isinstance(part, str) and part in {"body", "items", "transcript", "summary", "mode"})
+            or (type(part) is int and 0 <= part < MAX_BATCH_ITEMS)
+        ]
         errors.append({"loc": location or ["body"], "msg": "Invalid request field"})
     return JSONResponse({"detail": errors}, status_code=422)
 
@@ -71,10 +77,9 @@ def dashboard():
     )
 
 
-class VerificationRequest(BaseModel):
+class VerificationInput(BaseModel):
     transcript: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
     summary: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
-    mode: Literal["rules", "hybrid"] = "rules"
 
     @field_validator("transcript", "summary")
     @classmethod
@@ -82,6 +87,27 @@ class VerificationRequest(BaseModel):
         if not value.strip():
             raise ValueError("must contain non-whitespace text")
         return value
+
+
+class VerificationRequest(VerificationInput):
+    mode: Literal["rules", "hybrid"] = "rules"
+
+
+class BatchItem(VerificationInput):
+    model_config = ConfigDict(extra="forbid")
+
+
+class BatchVerificationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    items: list[BatchItem] = Field(min_length=1, max_length=MAX_BATCH_ITEMS)
+    mode: Literal["rules", "hybrid"] = "rules"
+
+    @model_validator(mode="after")
+    def validate_total_text(self):
+        total = sum(len(item.transcript) + len(item.summary) for item in self.items)
+        if total > MAX_BATCH_TEXT_LENGTH:
+            raise ValueError("batch text limit exceeded")
+        return self
 
 
 @app.get("/health")
@@ -131,22 +157,54 @@ def busy_result(transcript: str, summary: str) -> dict:
     return result
 
 
-@app.post("/verify")
-def verify_summary(request: VerificationRequest):
+def run_verification(transcript: str, summary: str, mode: Literal["rules", "hybrid"]):
     started = perf_counter()
-    if request.mode == "hybrid":
+    if mode == "hybrid":
         if not _HYBRID_SLOT.acquire(blocking=False):
-            result = busy_result(request.transcript, request.summary)
+            result = busy_result(transcript, summary)
         else:
             try:
-                result = verify_hybrid(request.transcript, request.summary)
+                result = verify_hybrid(transcript, summary)
             finally:
                 _HYBRID_SLOT.release()
     else:
-        result = verify(request.transcript, request.summary)
+        result = verify(transcript, summary)
     observe_engine(enabled(), backend_ready())
-    observe_verification(request.mode, result, perf_counter() - started)
+    observe_verification(mode, result, perf_counter() - started)
     return result
+
+
+@app.post("/verify")
+def verify_summary(request: VerificationRequest):
+    return run_verification(request.transcript, request.summary, request.mode)
+
+
+@app.post("/verify/batch")
+def verify_batch(request: BatchVerificationRequest):
+    """Verify a bounded, ordered batch of synthetic inputs without storing it.
+
+    Sequential execution shares the single-item hybrid concurrency guard.
+    Validation completes before inference; unexpected errors fail the request,
+    rather than silently reporting an incomplete batch as successful.
+    """
+    results = []
+    review_required = 0
+    semantic_incomplete = 0
+    for index, item in enumerate(request.items):
+        result = run_verification(item.transcript, item.summary, request.mode)
+        review_required += int(result["review_required"])
+        semantic_incomplete += int(
+            request.mode == "hybrid" and result.get("semantic", {}).get("status") != "completed"
+        )
+        results.append({"index": index, "result": result})
+    return {
+        "mode": request.mode,
+        "total": len(results),
+        "review_required": review_required,
+        "not_flagged": len(results) - review_required,
+        "semantic_incomplete": semantic_incomplete,
+        "results": results,
+    }
 
 
 @app.get("/")
@@ -158,4 +216,5 @@ def home():
         "dashboard": "/dashboard",
         "readiness": "/ready",
         "metrics": "/metrics",
+        "batch_verification": "/verify/batch",
     }

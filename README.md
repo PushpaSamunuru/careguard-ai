@@ -1,6 +1,6 @@
 # CareGuard AI
 
-**Healthcare Call-Summary Verification Workspace & API** · **Rule-based + optional semantic NLP prototype v0.7.0**
+**Healthcare Call-Summary Verification Workspace & API** · **Rule-based + optional semantic NLP prototype v0.8.0**
 
 [Live API documentation](https://careguard-ai-3ibv.onrender.com/docs) · [GitHub source](https://github.com/PushpaSamunuru/careguard-ai)
 
@@ -20,6 +20,24 @@ V0.4 adds a responsive browser interface, served by the same FastAPI app at **`/
 - Edits invalidate old results and disable export until the next verification succeeds.
 
 The dashboard does not persist inputs or reports in browser storage, and it makes no third-party requests. Exported reports contain both input texts. Do not enter or export real patient data. The default backend remains a limited rule-based prototype. Hybrid NLP is optional and explicitly disabled by default.
+
+## v0.8 — batch verification
+
+Use `POST /verify/batch` to review multiple synthetic transcript/summary pairs with a single request. The response preserves input order, returns the complete ordinary verification result for every item, and reports the total, number requiring review, number not flagged, and number with incomplete semantic analysis. The batch-wide mode defaults to rules; hybrid uses the existing optional offline models and fail-closed fallback.
+
+```json
+{
+  "mode": "rules",
+  "items": [
+    {"transcript": "Monthly check-in. No fever.", "summary": "Monthly check-in. No fever."},
+    {"transcript": "Monthly check-in. No fever.", "summary": "Monthly check-in. Caller has fever."}
+  ]
+}
+```
+
+Submit via Swagger at `/docs` or a local HTTP client. This example returns `total: 2`, `review_required: 1`, `not_flagged: 1`, and `semantic_incomplete: 0`. Each `results` entry has a zero-based `index` and the full `result`. There is no input persistence or background job queue. The API does not return a successful partial batch after an unexpected execution error.
+
+Limits: 1–10 items, up to 20,000 characters per text, at most 80,000 combined text characters; validation occurs before any inference. Items are processed sequentially using the same per-item concurrency guard and monitoring as `/verify`. Busy or unavailable hybrid cases explicitly require review. These application-level limits do not replace reverse-proxy body-size, authentication or rate limits for a shared deployment. Do not send real patient information; returned evidence may contain source text. A not-flagged item is not guaranteed factually correct.
 
 ## v0.7 — containerization, readiness and monitoring
 
@@ -213,6 +231,7 @@ The verification logic lives in `src/careguard/core.py` and the HTTP interface i
 | GET | `/metrics` | Prometheus text metrics |
 | GET | `/dashboard` | Interactive synthetic-data workspace |
 | POST | `/verify` | Compare transcript and summary; optional `mode: "hybrid"` |
+| POST | `/verify/batch` | Verify 1–10 synthetic pairs, with aggregate review counts |
 | GET | `/semantic/status` | Whether semantic mode is configured on this process |
 
 ## Run locally
@@ -266,7 +285,7 @@ Local v0.3 verification:
 | Original | 13/13 | 13/13 | 5/5 | 5/5 |
 | Edge cases | 14/14 | 14/14 | 11/11 | 11/11 |
 
-**108 automated tests passed** locally in v0.7, up from 99 in v0.6. Native rules and real offline hybrid service smoke tests and the real hybrid browser smoke test passed. Prometheus 3.5.0 successfully scraped the local service, and promtool validated the config (local target/path substitution) and all four alerts. The Docker image build and Compose execution require Docker-enabled CI; they were not run locally. The challenge tests verify dataset balance, pair identity, metric calculations, and report consistency; the 240-case model evaluation is run separately. Semantic orchestration unit tests use deterministic test doubles; the separate 16-case benchmark above runs real pretrained models. The suite also covers dashboard routing, static assets, and service-link coverage. Regression test counts include the 27 dataset checks; these are not an additional independent benchmark. The edge cases were authored during development and all use one call category, so neither set establishes generalization, clinical reliability, or real-world effectiveness.
+**123 automated tests passed** locally in v0.8, up from 108 in v0.7. Batch tests cover ordered results, review totals, validation boundaries, content-free errors, explicit hybrid fallback and bounded telemetry. Native rules and real offline hybrid service smoke tests and the real hybrid browser smoke test passed. Prometheus 3.5.0 successfully scraped the local service, and promtool validated the config (local target/path substitution) and all four alerts. The Docker image build and Compose execution require Docker-enabled CI; they were not run locally. The challenge tests verify dataset balance, pair identity, metric calculations, and report consistency; the 240-case model evaluation is run separately. Semantic orchestration unit tests use deterministic test doubles; the separate 16-case benchmark above runs real pretrained models. The suite also covers dashboard routing, static assets, and service-link coverage. Regression test counts include the 27 dataset checks; these are not an additional independent benchmark. The edge cases were authored during development and all use one call category, so neither set establishes generalization, clinical reliability, or real-world effectiveness.
 
 ### Browser smoke test (optional)
 
