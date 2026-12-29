@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const transcript = $("transcript");
 const summary = $("summary");
 const scenario = $("scenario");
+const mode = $("mode");
 const verifyButton = $("verify");
 const exportButton = $("export");
 const MAX_LENGTH = 20000;
@@ -25,6 +26,10 @@ const cases = {
     transcript: "Agency called about caregiver shift and staffing. The schedule needs confirmation.",
     summary: "Monthly check-in completed with the caller."
   },
+  day_changed: {
+    transcript: "Monthly check-in. The caller will visit on Tuesday, not Friday.",
+    summary: "Monthly check-in. The caller will visit on Friday."
+  },
   clean: {
     transcript: "Monthly check-in. The caller reports headache and denies fever.",
     summary: "Monthly check-in completed. The caller reports headache and denies fever."
@@ -40,7 +45,11 @@ const reasons = {
   contradicted_claims: ["Contradicted symptom mention", "The texts give conflicting heuristic polarity for:", "critical"],
   unsupported_claims: ["Unsupported symptom mention", "The following recognized mentions were not found in the transcript:", "critical"],
   ambiguous_claims: ["Ambiguous symptom mention", "The following mentions have uncertain or mixed polarity and need human interpretation:", "warning"],
-  insufficient_evidence: ["Unclassified call category", "At least one call type could not be classified by the current category rules.", "warning"]
+  insufficient_evidence: ["Unclassified call category", "At least one call type could not be classified by the current category rules.", "warning"],
+  semantic_contradiction: ["Semantic contradiction", "The NLI model flagged conflicting candidate evidence for at least one summary sentence.", "critical"],
+  semantic_unverified: ["Semantic claim unverified", "Retrieved candidate evidence did not establish at least one summary sentence.", "warning"],
+  semantic_uncertain: ["Semantic evidence uncertain", "A summary sentence had weak, missing, or conflicting semantic evidence.", "warning"],
+  semantic_unavailable: ["Semantic analysis unavailable", "Hybrid verification could not complete; only rule checks ran. Human review is required.", "warning"]
 };
 
 let controller = null;
@@ -86,6 +95,7 @@ function loadScenario(name) {
   if (name !== "custom" && Object.hasOwn(cases, name)) {
     transcript.value = cases[name].transcript;
     summary.value = cases[name].summary;
+    if (name === "day_changed") mode.value = "hybrid";
   }
   counts();
 }
@@ -141,6 +151,36 @@ function renderEvidence(name, source, evidence, data) {
   if (!mentions.children.length) mentions.append(textElement("li", "No recognized symptom mentions", "none"));
 }
 
+function renderSemantic(semantic) {
+  $("semantic-panel").hidden = !semantic;
+  if (!semantic) return;
+  const list = $("semantic-claims");
+  list.replaceChildren();
+  $("semantic-badge").textContent = displayLabel(semantic.status);
+  $("semantic-status").textContent = semantic.status === "completed"
+    ? semantic.claims.length + " summary sentences checked · " + semantic.claims.filter(claim => claim.label !== "entailment").length + " semantic review flags."
+    : (semantic.message || "Semantic analysis could not complete.");
+  const labelClass = {entailment: "matched", contradiction: "contradicted", neutral: "unsupported", uncertain: "ambiguous"};
+  for (const claim of semantic.claims || []) {
+    const item = textElement("div", "", "semantic-claim");
+    const top = textElement("div", "", "semantic-claim-top");
+    top.append(textElement("p", claim.text, "semantic-claim-text"),
+      textElement("span", displayLabel(claim.label), "semantic-label " + (labelClass[claim.label] || "ambiguous")));
+    item.append(top);
+    const evidence = textElement("div", "", "semantic-evidence");
+    for (const candidate of claim.evidence || []) {
+      const row = textElement("div", candidate.text, "semantic-candidate");
+      row.append(textElement("span",
+        displayLabel(candidate.label) + " · NLI score " + (candidate.score * 100).toFixed(1) + "% · Cosine " + candidate.similarity.toFixed(3),
+        "semantic-scores"));
+      evidence.append(row);
+    }
+    if (!evidence.children.length) evidence.append(textElement("p", "No candidate evidence above the retrieval threshold.", "semantic-empty"));
+    item.append(evidence);
+    list.append(item);
+  }
+}
+
 function render(data, inputs, timestamp) {
   const review = data.review_required;
   $("empty").hidden = true;
@@ -178,6 +218,7 @@ function render(data, inputs, timestamp) {
   }
   renderEvidence("transcript", inputs.transcript, data.claim_evidence.transcript, data);
   renderEvidence("summary", inputs.summary, data.claim_evidence.summary, data);
+  renderSemantic(data.semantic);
   $("raw-json").textContent = JSON.stringify(data, null, 2);
   report = {
     prototype: "CareGuard AI",
@@ -185,7 +226,7 @@ function render(data, inputs, timestamp) {
     verified_at: timestamp,
     input: inputs,
     verification: data,
-    limitation: "Rule-based prototype; not clinically validated. No flags do not establish accuracy."
+    limitation: "Verification prototype; not clinically validated. No flags do not establish accuracy."
   };
   exportButton.disabled = false;
 }
@@ -202,14 +243,14 @@ function isVerificationResponse(data) {
 
 async function runVerification() {
   resetResult();
-  const inputs = {transcript: transcript.value, summary: summary.value};
+  const inputs = {transcript: transcript.value, summary: summary.value, mode: mode.value};
   if (!inputs.transcript.trim() || !inputs.summary.trim()) {
     setError("Enter both a synthetic transcript and summary before verifying.");
     setStatus("Input required.");
     (!inputs.transcript.trim() ? transcript : summary).focus();
     return;
   }
-  if (Object.values(inputs).some(value => Array.from(value).length > MAX_LENGTH)) {
+  if ([inputs.transcript, inputs.summary].some(value => Array.from(value).length > MAX_LENGTH)) {
     setError("Each input must be 20,000 characters or fewer.");
     setStatus("Input too long.");
     return;
@@ -233,7 +274,9 @@ async function runVerification() {
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
     if (id !== requestId) return;
-    if (!isVerificationResponse(data)) throw new Error("Unexpected verification response");
+    if (!isVerificationResponse(data) || (inputs.mode === "hybrid" &&
+        (!data.semantic || typeof data.semantic.status !== "string" || !Array.isArray(data.semantic.claims))))
+      throw new Error("Unexpected verification response");
     render(data, inputs, new Date().toISOString());
     setStatus("Verification complete.");
   } catch (error) {
@@ -258,6 +301,7 @@ for (const field of [transcript, summary]) {
   });
 }
 scenario.addEventListener("change", () => loadScenario(scenario.value));
+mode.addEventListener("change", () => resetResult("Engine changed. Run verification again."));
 $("clear").addEventListener("click", () => {
   transcript.value = "";
   summary.value = "";
@@ -281,4 +325,11 @@ exportButton.addEventListener("click", () => {
 });
 
 loadScenario(scenario.value);
+fetch("/semantic/status", {cache: "no-store"})
+  .then(response => response.ok ? response.json() : null)
+  .then(status => {
+    if (status && status.enabled === false) {
+      mode.querySelector('option[value="hybrid"]').textContent = "Hybrid NLP (disabled)";
+    }
+  }).catch(() => {});
 runVerification();
