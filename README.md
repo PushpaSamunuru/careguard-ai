@@ -1,6 +1,6 @@
 # CareGuard AI
 
-**Healthcare Call-Summary Verification Workspace & API** · **Rule-based + optional semantic NLP prototype v0.8.0**
+**Healthcare Call-Summary Verification Workspace & API** · **Rule-based + optional semantic NLP prototype v0.9.0**
 
 [Live API documentation](https://careguard-ai-3ibv.onrender.com/docs) · [GitHub source](https://github.com/PushpaSamunuru/careguard-ai)
 
@@ -20,6 +20,12 @@ V0.4 adds a responsive browser interface, served by the same FastAPI app at **`/
 - Edits invalidate old results and disable export until the next verification succeeds.
 
 The dashboard does not persist inputs or reports in browser storage, and it makes no third-party requests. Exported reports contain both input texts. Do not enter or export real patient data. The default backend remains a limited rule-based prototype. Hybrid NLP is optional and explicitly disabled by default.
+
+## v0.9 — interactive batch review workspace
+
+Open [the local batch workspace](http://127.0.0.1:8000/dashboard/batch) or use the **Batch review** navigation link. Add or remove synthetic call pairs, load three demo pairs, choose the engine, run the actual batch API, view aggregate review counts, filter flagged cases, inspect each original text and full API evidence, and export the entire verified batch. All input and result state is in memory; edits, case changes and engine changes invalidate results and abort the browser request. Export includes source text and all results, regardless of filter. There is no server-side history, persistence, authentication, or clinical validation.
+
+The browser smoke suite exercises real API integration, literal text handling, filtered exports, stale responses, retries, validation, and mobile layout. The existing single-summary workspace remains available.
 
 ## v0.8 — batch verification
 
@@ -230,6 +236,7 @@ The verification logic lives in `src/careguard/core.py` and the HTTP interface i
 | GET | `/ready` | Readiness (503 when configured semantic engine is not ready) |
 | GET | `/metrics` | Prometheus text metrics |
 | GET | `/dashboard` | Interactive synthetic-data workspace |
+| GET | `/dashboard/batch` | Interactive batch verification and review |
 | POST | `/verify` | Compare transcript and summary; optional `mode: "hybrid"` |
 | POST | `/verify/batch` | Verify 1–10 synthetic pairs, with aggregate review counts |
 | GET | `/semantic/status` | Whether semantic mode is configured on this process |
@@ -285,7 +292,7 @@ Local v0.3 verification:
 | Original | 13/13 | 13/13 | 5/5 | 5/5 |
 | Edge cases | 14/14 | 14/14 | 11/11 | 11/11 |
 
-**123 automated tests passed** locally in v0.8, up from 108 in v0.7. Batch tests cover ordered results, review totals, validation boundaries, content-free errors, explicit hybrid fallback and bounded telemetry. Native rules and real offline hybrid service smoke tests and the real hybrid browser smoke test passed. Prometheus 3.5.0 successfully scraped the local service, and promtool validated the config (local target/path substitution) and all four alerts. The Docker image build and Compose execution require Docker-enabled CI; they were not run locally. The challenge tests verify dataset balance, pair identity, metric calculations, and report consistency; the 240-case model evaluation is run separately. Semantic orchestration unit tests use deterministic test doubles; the separate 16-case benchmark above runs real pretrained models. The suite also covers dashboard routing, static assets, and service-link coverage. Regression test counts include the 27 dataset checks; these are not an additional independent benchmark. The edge cases were authored during development and all use one call category, so neither set establishes generalization, clinical reliability, or real-world effectiveness.
+**125 automated tests passed** locally in v0.9, up from 123 in v0.8. Batch tests cover ordered results, review totals, validation boundaries, content-free errors, explicit hybrid fallback and bounded telemetry. Native rules and real offline hybrid service smoke tests and the real hybrid browser smoke test passed. Prometheus 3.5.0 successfully scraped the local service, and promtool validated the config (local target/path substitution) and all four alerts. The Docker image build and Compose execution require Docker-enabled CI; they were not run locally. The challenge tests verify dataset balance, pair identity, metric calculations, and report consistency; the 240-case model evaluation is run separately. Semantic orchestration unit tests use deterministic test doubles; the separate 16-case benchmark above runs real pretrained models. The suite also covers dashboard routing, static assets, and service-link coverage. Regression test counts include the 27 dataset checks; these are not an additional independent benchmark. The edge cases were authored during development and all use one call category, so neither set establishes generalization, clinical reliability, or real-world effectiveness.
 
 ### Browser smoke test (optional)
 
@@ -295,6 +302,7 @@ With the API running locally:
 python -m pip install -e ".[browser]"
 python -m playwright install chromium
 python tests/browser_smoke.py --url http://127.0.0.1:8000
+python tests/browser_batch_smoke.py --url http://127.0.0.1:8000
 ```
 
 The smoke script exercises five rule scenarios, the hybrid NLP case (or explicit unavailable fallback), source highlighting (including Unicode offsets), JSON export, stale-result invalidation, error recovery and mobile layout. For a server configured with cached models, add `--hybrid` to check real model inference.

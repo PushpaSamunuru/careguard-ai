@@ -23,6 +23,7 @@ def run(base_url, executable, screenshot_dir, hybrid):
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(base_url.rstrip("/") + "/dashboard")
+        expect(page.locator("#input-status")).to_have_text("Verification complete.")
         expect(page.locator("#decision-title")).to_have_text("Human review required")
         expect(page.locator("#count-contradicted")).to_have_text("1")
         expect(page.locator("#transcript-evidence mark.contradicted")).to_have_text("chest pain")
@@ -47,6 +48,7 @@ def run(base_url, executable, screenshot_dir, hybrid):
             page.locator("#scenario").select_option(scenario)
             expect(page.locator("#export")).to_be_disabled()
             page.locator("#verify").click()
+            expect(page.locator("#input-status")).to_have_text("Verification complete.")
             expect(page.locator("#decision-title")).to_have_text(expected)
             expect(page.locator(metric)).to_have_text(count)
 
@@ -55,7 +57,11 @@ def run(base_url, executable, screenshot_dir, hybrid):
         page.locator("#summary").fill("Monthly check-in. Caller has fever.")
         expect(page.locator("#result-content")).to_be_hidden()
         expect(page.locator("#export")).to_be_disabled()
+        expect(page.locator("#transcript-evidence mark")).to_have_count(0)
+        expect(page.locator("#raw-json")).to_have_text("")
         page.locator("#verify").click()
+        expect(page.locator("#input-status")).to_have_text("Verification complete.")
+        expect(page.locator("#transcript-evidence mark")).to_have_count(1)
         expect(page.locator("#transcript-evidence mark")).to_have_text("fever")
         expect(page.locator("#transcript-evidence")).to_contain_text("<img src=x onerror=alert(1)>")
         assert page.locator("#transcript-evidence img").count() == 0
@@ -79,6 +85,7 @@ def run(base_url, executable, screenshot_dir, hybrid):
         page.unroute("**/verify")
         page.locator("#scenario").select_option("contradiction")
         page.locator("#verify").click()
+        expect(page.locator("#input-status")).to_have_text("Verification complete.")
         expect(page.locator("#decision-title")).to_have_text("Human review required")
         expect(page.locator("#export")).to_be_enabled()
 
@@ -88,6 +95,7 @@ def run(base_url, executable, screenshot_dir, hybrid):
         expect(page.locator("#mode")).to_have_value("hybrid")
         page.locator("#verify").click()
         expect(page.locator("#semantic-panel")).to_be_visible(timeout=30000)
+        expect(page.locator("#input-status")).to_have_text("Verification complete.")
         expect(page.locator("#decision-title")).to_have_text("Human review required")
         if hybrid:
             expect(page.locator("#semantic-badge")).to_have_text("Completed")
@@ -102,6 +110,7 @@ def run(base_url, executable, screenshot_dir, hybrid):
         expect(page.locator("#result-content")).to_be_hidden()
         page.locator("#scenario").select_option("contradiction")
         page.locator("#verify").click()
+        expect(page.locator("#input-status")).to_have_text("Verification complete.")
         expect(page.locator("#decision-title")).to_have_text("Human review required")
 
         page.set_viewport_size({"width": 390, "height": 844})

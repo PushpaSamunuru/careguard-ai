@@ -43,6 +43,8 @@ def run(base, mode, wait):
     assert json.loads(request(base, "/health")[1]) == {"status": "healthy"}
     assert "Review workspace" in request(base, "/dashboard")[1]
     assert 'fetch("/verify"' in request(base, "/dashboard-assets/app.js")[1]
+    assert "Batch review" in request(base, "/dashboard/batch")[1]
+    assert 'fetch("/verify/batch"' in request(base, "/dashboard-assets/batch.js")[1]
     assert json.loads(request(base, "/semantic/status")[1])["enabled"] == (mode == "hybrid")
     base_payload = {"transcript": "Monthly check-in. No fever.", "summary": "Monthly check-in. Caller has fever."}
     rules = json.loads(request(base, "/verify", base_payload)[1])

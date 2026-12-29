@@ -33,3 +33,23 @@ def test_service_root_preserves_documentation_and_links_dashboard():
     assert data["status"] == "running"
     assert data["documentation"] == "/docs"
     assert data["dashboard"] == "/dashboard"
+
+
+def test_batch_dashboard_page_and_assets():
+    response = client.get("/dashboard/batch")
+    assert response.status_code == 200
+    assert "script-src 'self'" in response.headers["content-security-policy"]
+    assert 'id="batch-run"' in response.text
+    assert 'id="batch-only-review"' in response.text
+    assert 'id="batch-export"' in response.text
+    assert "not clinically validated" in response.text
+    assert "/dashboard-assets/batch.js" in response.text
+    js = client.get("/dashboard-assets/batch.js")
+    assert js.status_code == 200 and 'fetch("/verify/batch"' in js.text
+    assert "textContent" in js.text and "innerHTML" not in js.text
+
+
+def test_batch_dashboard_is_linked_and_monitored():
+    assert 'href="/dashboard/batch"' in client.get("/dashboard").text
+    assert client.get("/").json()["batch_dashboard"] == "/dashboard/batch"
+    assert 'route="/dashboard/batch"' in client.get("/metrics").text

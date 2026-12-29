@@ -35,7 +35,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="CareGuard AI",
     description="Synthetic-data call-summary verification prototype. Not for clinical use or real patient data.",
-    version="0.8.0",
+    version="0.9.0",
     lifespan=lifespan,
 )
 app.middleware("http")(observe_http)
@@ -64,8 +64,17 @@ async def validation_error(request: Request, exc: RequestValidationError):
 
 @app.get("/dashboard", include_in_schema=False)
 def dashboard():
+    return dashboard_page("index.html")
+
+
+@app.get("/dashboard/batch", include_in_schema=False)
+def batch_dashboard():
+    return dashboard_page("batch.html")
+
+
+def dashboard_page(filename: str):
     return FileResponse(
-        DASHBOARD_DIR / "index.html",
+        DASHBOARD_DIR / filename,
         media_type="text/html",
         headers={
             "Content-Security-Policy": (
@@ -217,4 +226,5 @@ def home():
         "readiness": "/ready",
         "metrics": "/metrics",
         "batch_verification": "/verify/batch",
+        "batch_dashboard": "/dashboard/batch",
     }

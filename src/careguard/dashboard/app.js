@@ -84,6 +84,19 @@ function resetResult(message = "Ready to verify.") {
   verifyButton.disabled = false;
   verifyButton.innerHTML = 'Verify summary <span aria-hidden="true">→</span>';
   $("result-content").hidden = true;
+  // Remove old source text, evidence and scores from the hidden result tree,
+  // rather than leaving stale DOM nodes accessible until the next response.
+  for (const id of ["findings", "transcript-evidence", "summary-evidence",
+    "transcript-mentions", "summary-mentions", "semantic-claims", "raw-json",
+    "decision-title", "decision-text", "decision-badge", "semantic-status",
+    "semantic-badge", "transcript-category", "summary-category"]) {
+    $(id).replaceChildren();
+  }
+  $("semantic-panel").hidden = true;
+  for (const id of ["count-contradicted", "count-unsupported", "count-ambiguous", "category-match"]) {
+    $(id).textContent = "—";
+    $(id).classList.remove("flagged");
+  }
   $("empty").hidden = false;
   $("result-time").textContent = "";
   setError();
