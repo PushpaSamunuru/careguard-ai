@@ -55,12 +55,26 @@ def run(base, mode, wait):
     assert hybrid["semantic"]["status"] == expected_status and hybrid["review_required"]
     if mode == "hybrid":
         assert "semantic_contradiction" in hybrid["review_reasons"]
+    batch = json.loads(request(base, "/verify/batch", {
+        "mode": "rules", "items": [base_payload, {
+            "transcript": "Monthly check-in. No fever.", "summary": "Monthly check-in. No fever."
+        }]
+    })[1])
+    assert (batch["total"], batch["review_required"], batch["not_flagged"], batch["semantic_incomplete"]) == (2, 1, 1, 0)
+    assert batch["results"][0]["result"] == rules
+    hybrid_batch = json.loads(request(base, "/verify/batch", {
+        "mode": "hybrid", "items": [{"transcript": "Monthly check-in. The caller will visit on Tuesday, not Friday.",
+                                     "summary": "Monthly check-in. The caller will visit on Friday."}]
+    })[1])
+    assert hybrid_batch["review_required"] == 1
+    assert hybrid_batch["semantic_incomplete"] == (0 if mode == "hybrid" else 1)
+    assert hybrid_batch["results"][0]["result"]["semantic"]["status"] == expected_status
     metrics = request(base, "/metrics")[1]
     assert "careguard_http_requests_total" in metrics
     assert "careguard_verification_duration_seconds_bucket" in metrics
     assert 'mode="hybrid"' in metrics and f'semantic_status="{expected_status}"' in metrics
     assert "Monthly check-in" not in metrics and "Friday" not in metrics
-    print(f"{mode} service smoke passed: readiness, dashboard, verification, semantic behavior, metrics.")
+    print(f"{mode} service smoke passed: readiness, dashboard, verification, semantic behavior, batch verification, metrics.")
 
 
 if __name__ == "__main__":

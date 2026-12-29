@@ -37,7 +37,7 @@ if not LOGGER.handlers:
 LOGGER.setLevel(logging.INFO)
 LOGGER.propagate = False
 
-ROUTES = {"/", "/health", "/ready", "/semantic/status", "/verify", "/dashboard", "/dashboard-assets",
+ROUTES = {"/", "/health", "/ready", "/semantic/status", "/verify", "/verify/batch", "/dashboard", "/dashboard-assets",
           "/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"}
 METHODS = {"GET", "POST", "HEAD", "OPTIONS", "PUT", "PATCH", "DELETE"}
 SEMANTIC_STATUSES = {"completed", "unavailable", "input_limit", "busy"}
