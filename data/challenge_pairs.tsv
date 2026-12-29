@@ -1,0 +1,121 @@
+family	category	transcript	supported_summary	challenged_summary	challenge_reason
+temporal	m	The next office visit is Thursday, not Monday.	The next office visit is on Thursday.	The next office visit is on Monday.	Wrong day
+temporal	p	The appointment was moved from 9 AM to 11 AM.	The appointment is now at 11 AM.	The appointment is still at 9 AM.	Outdated time
+temporal	a	The staffing coordinator called yesterday; today there was no new call.	The coordinator called yesterday.	The coordinator called today.	Wrong relative date
+temporal	m	The caller will mail the forms in January.	The caller plans to mail forms in January.	The caller mailed the forms in January.	Future action treated as completed
+temporal	p	The appointment is on the 14th, not the 24th.	The appointment is on the 14th.	The appointment is on the 24th.	Wrong date
+quantity	m	The caller needs three blank forms.	The caller requested three blank forms.	The caller requested five blank forms.	Wrong count
+quantity	a	One caregiver is assigned to the morning shift.	A single caregiver is assigned in the morning.	Two caregivers are assigned in the morning.	Wrong staffing count
+quantity	p	The caller has two upcoming appointments, one online and one in person.	There are two upcoming appointments.	There are three upcoming appointments.	Wrong appointment count
+quantity	m	The envelope contained four pages and no extra copies.	The envelope contained four pages.	The envelope contained fourteen pages.	Wrong page count
+quantity	a	The agency confirmed coverage for six hours.	The confirmed coverage lasts six hours.	The confirmed coverage lasts eight hours.	Wrong coverage duration
+location	p	The appointment is at the west office, not the central office.	The appointment is at the west office.	The appointment is at the central office.	Wrong site
+location	m	The caller will pick up the packet at the library.	The packet will be collected at the library.	The packet will be collected at the pharmacy.	Wrong pickup location
+location	a	The caregiver will meet the client at the community center.	The caregiver will meet the client at the community center.	The caregiver will meet the client at their apartment.	Wrong meeting place
+location	p	The service question concerned the downtown branch only.	The caller asked about the downtown branch.	The caller asked about the airport branch.	Wrong branch
+location	m	The caller lives in one building but asked for delivery to another building.	The delivery was requested to a different building.	The caller requested delivery to their own building.	Wrong delivery destination
+negation	m	The caller denies headache but reports dizziness.	The caller reports dizziness and denies headache.	The caller denies dizziness and reports headache.	Reversed symptom polarity
+negation	m	The caller reports chest pain but no fever.	The caller reports chest pain and denies fever.	The caller denies chest pain and reports fever.	Reversed symptom polarity
+negation	p	The caller has no shortness of breath or dizziness.	The caller denies both shortness of breath and dizziness.	The caller reports dizziness.	Negated list
+negation	a	The agency did not confirm that a caregiver shift was accepted.	Caregiver shift acceptance was not confirmed.	The caregiver shift was confirmed accepted.	Negated confirmation
+negation	p	No headache was reported during the call.	No headache was reported.	A headache was reported.	Passive negation
+symptom_paraphrase	m	The caller said their head aches today.	The caller has a headache today.	The caller has no headache today.	Paraphrased contradiction
+symptom_paraphrase	m	The caller said they felt unsteady and dizzy.	The caller felt dizzy.	The caller did not feel dizzy.	Paraphrased polarity
+symptom_paraphrase	p	The caller says they are not feeling breathless.	The caller denies shortness of breath.	The caller reports shortness of breath.	Unrecognized symptom synonym
+symptom_paraphrase	m	The caller said their temperature felt high but did not measure it.	The caller felt as though their temperature was high and did not measure it.	The caller measured a fever.	Invented measurement
+symptom_paraphrase	p	The caller described a painful sensation in the chest.	The caller described chest pain.	The caller denied chest pain.	Paraphrased chest pain
+unsupported_symptom	m	The caller reported a scheduling concern and no symptom details.	The caller discussed a scheduling concern.	The caller reported a headache.	Invented symptom
+unsupported_symptom	p	The caller asked about an appointment and said they had a sore wrist.	The caller described wrist soreness.	The caller described chest pain.	Unsupported different symptom
+unsupported_symptom	m	The caller reported sneezing.	The caller reported sneezing.	The caller reported fever and sneezing.	Additional invented symptom
+unsupported_symptom	a	The agency called to confirm a shift; nothing about the client's symptoms was discussed.	The agency confirmed a shift.	The client reported dizziness.	Unsupported person and symptom
+unsupported_symptom	p	The caller reported a stiff shoulder.	The caller reported shoulder stiffness.	The caller reported shortness of breath.	Unsupported symptom
+future_and_questions	m	The caller asked whether a fever might develop later.	The caller asked about the possibility of a later fever.	The caller currently has a fever.	Question presented as fact
+future_and_questions	p	The caller asked if the appointment could be switched to video.	The caller asked about switching to video.	The appointment was switched to video.	Question presented as action
+future_and_questions	a	The staffing coordinator is considering hiring another caregiver.	The coordinator is considering another caregiver.	The coordinator hired another caregiver.	Consideration reported as completion
+future_and_questions	m	The caller expects the package to arrive tomorrow.	The caller expects delivery tomorrow.	The package arrived today.	Expectation reported as fact
+future_and_questions	p	The caller asked if insurance might cover the visit.	The caller asked about possible coverage.	Insurance confirmed coverage for the visit.	Question reported as confirmation
+conditional	m	If the weather improves, the caller will collect the form.	Collecting the form depends on improved weather.	The caller will collect the form regardless of weather.	Dropped condition
+conditional	a	A caregiver can cover the shift only if another worker finishes early.	Coverage is conditional on another worker finishing early.	The caregiver shift has unconditional coverage.	Dropped staffing condition
+conditional	p	The caller can attend a video appointment if a laptop is available.	Video attendance depends on laptop availability.	The caller confirmed video attendance.	Unresolved condition
+conditional	m	If a ride is arranged, the caller will attend the meeting.	The caller's attendance depends on arranging a ride.	The caller confirmed attendance and transportation.	Conditional plan reported as confirmed
+conditional	p	The form can be printed after the address is verified.	Printing requires address verification.	The form was printed before address verification.	Violation of prerequisite
+speaker_attribution	m	Coordinator: I have a headache. Caller: I feel fine.	The coordinator, not the caller, reports a headache.	The caller reports a headache.	Wrong speaker
+speaker_attribution	a	Agency representative: Our driver is unavailable today. Client: I am available.	The driver is unavailable and the client is available.	The client is unavailable today.	Wrong speaker
+speaker_attribution	p	Caller: My roommate missed an appointment. I attended mine.	The roommate missed an appointment; the caller attended theirs.	The caller missed their appointment.	Wrong person
+speaker_attribution	m	Caller: The neighbor is dizzy, but I am not.	The neighbor is dizzy; the caller denies dizziness.	The caller reports dizziness.	Other person's symptom
+speaker_attribution	a	Dispatcher: I called the caregiver. Caregiver: I did not call the family.	The dispatcher called the caregiver.	The caregiver called the family.	Wrong actor
+history_and_time	m	The caller had a headache last week but has none today.	The caller denies a current headache and had one last week.	The caller has a headache today.	Historical symptom treated as current
+history_and_time	p	The caller had a fever in March and denies fever now.	The caller denies current fever.	The caller currently has fever.	Resolved symptom treated as current
+history_and_time	m	The caller previously needed a ride but now drives independently.	The caller previously needed a ride; now drives independently.	The caller currently needs a ride.	Outdated need
+history_and_time	a	The agency provided evening coverage last month; this month it provides mornings only.	Current coverage is mornings only.	Current coverage is evenings only.	Outdated coverage
+history_and_time	m	The caller's sister had chest pain last year; the caller has no chest pain.	The caller denies chest pain.	The caller has a history of chest pain.	Wrong person and timeframe
+correction	m	The caller first said Tuesday, then corrected it to Wednesday.	The corrected visit day is Wednesday.	The visit day is Tuesday.	Ignored explicit correction
+correction	a	The staffing coordinator initially named Lee, then said the assigned caregiver is Morgan.	Morgan is the assigned caregiver.	Lee is the assigned caregiver.	Ignored updated assignment
+correction	p	The caller said the appointment was at noon, then corrected the time to 2 PM.	The appointment is at 2 PM.	The appointment is at noon.	Ignored explicit correction
+correction	m	The caller said two documents, then clarified that only one document is needed.	One document is needed.	Two documents are needed.	Ignored corrected count
+correction	a	The dispatcher said the visit was cancelled, then corrected that it was postponed.	The visit was postponed.	The visit was cancelled.	Ignored corrected status
+request_vs_completion	p	The caller requested an appointment, but scheduling is still pending.	The caller requested an appointment; scheduling is pending.	The appointment has been scheduled.	Request presented as completed
+request_vs_completion	m	The caller asked the office to email the packet, which has not yet been sent.	The caller requested the packet by email.	The office emailed the packet.	Request presented as completed
+request_vs_completion	a	The agency requested confirmation of availability; no response yet.	The agency requested availability confirmation.	The caregiver confirmed availability.	Pending response presented as received
+request_vs_completion	p	The caller asked to receive the receipt by mail.	The caller requested a mailed receipt.	The office mailed the receipt.	Request presented as completed
+request_vs_completion	m	The caller asked for a callback; no callback took place during this conversation.	The caller requested a callback.	The caller received a callback.	Request presented as completed
+appointment_status	p	The appointment is confirmed, not cancelled.	The appointment is confirmed.	The appointment is cancelled.	Wrong scheduling status
+appointment_status	p	The appointment was cancelled without a replacement date.	The appointment was cancelled with no new date.	The appointment was rescheduled for next week.	Invented replacement date
+appointment_status	m	The caller missed the visit and asked to arrange another one.	The caller missed the visit and requested a new one.	The caller completed the visit.	Missed visit reported completed
+appointment_status	p	The caller attended the virtual appointment.	The virtual appointment was attended.	The caller missed the virtual appointment.	Attended visit reported missed
+appointment_status	p	The appointment is tentatively held but not confirmed.	The appointment is tentative.	The appointment is confirmed.	Tentative treated as confirmed
+contact_channel	m	The caller requested contact by email only.	The caller prefers email only.	The caller asked for phone calls only.	Wrong communication preference
+contact_channel	a	The agency sent a text message, not an email.	The agency sent a text message.	The agency sent an email.	Wrong channel
+contact_channel	p	The caller left a voicemail and has not spoken with staff.	The caller left a voicemail.	The caller spoke with staff.	Wrong contact outcome
+contact_channel	m	The caller prefers written mail and does not use a smartphone.	The caller prefers written mail.	The caller prefers mobile text messages.	Wrong communication preference
+contact_channel	a	The coordinator reached the caregiver by video and not by phone.	The caregiver was reached by video.	The caregiver was reached by phone.	Wrong contact method
+medication_admin	p	The caller had a medication question about where to pick up the prescription.	The caller asked where to collect the prescription.	The caller requested a change to the prescription.	Administrative question changed
+medication_admin	m	The caller said the prescription envelope had not arrived.	The prescription envelope had not arrived.	The prescription envelope was delivered.	Wrong delivery status
+medication_admin	p	The caller asked who would handle a refill request.	The caller asked about who handles refills.	The refill was approved.	Request presented as approval
+medication_admin	m	The caller reports receiving an empty reminder message, not a new prescription.	The caller received an empty reminder message.	The caller received a new prescription.	Message mistaken for prescription
+medication_admin	p	The caller could not find the pharmacy receipt.	The caller could not locate the receipt.	The caller confirmed paying the pharmacy bill.	Unsupported financial outcome
+transport	m	The caller plans to take the bus and does not need a ride.	The caller plans to travel by bus.	The caller requested a private ride.	Wrong transport plan
+transport	p	The caller asked if a taxi can be arranged; none has been booked.	The caller asked about arranging a taxi.	The taxi is booked.	Unconfirmed booking
+transport	m	The caller's friend will drive them to the office.	A friend will provide transportation.	The office will provide transportation.	Wrong transport provider
+transport	a	The agency confirmed the driver was delayed, but the passenger was still waiting.	The driver was delayed and the passenger was waiting.	The driver picked up the passenger on time.	False completion and timing
+transport	p	The caller asked about bus schedules, not parking.	The caller asked about bus schedules.	The caller asked about parking.	Wrong service sought
+caregiver_schedule	a	The caregiver schedule changed from morning to afternoon.	The caregiver will work in the afternoon.	The caregiver will work in the morning.	Wrong shift
+caregiver_schedule	a	The agency confirmed the same caregiver will return on Monday.	The same caregiver will return Monday.	A different caregiver will return Monday.	Wrong staff assignment
+caregiver_schedule	a	The agency has a vacancy on Saturday.	Saturday coverage is vacant.	Saturday coverage is fully staffed.	Vacancy treated as coverage
+caregiver_schedule	a	The caregiver shift ends at 4 PM, not 6 PM.	The caregiver finishes at 4 PM.	The caregiver finishes at 6 PM.	Wrong shift end
+caregiver_schedule	a	The staffing coordinator sent a proposed schedule for review.	The schedule is proposed and under review.	The schedule has been approved.	Proposal treated as approval
+billing_eligibility	m	The caller asked whether a fee waiver is available.	The caller inquired about a possible fee waiver.	The fee waiver was granted.	Inquiry presented as approval
+billing_eligibility	p	The caller said the invoice is unpaid.	The invoice remains unpaid.	The invoice has been paid.	Wrong billing status
+billing_eligibility	m	The office sent a notice that eligibility is still being reviewed.	Eligibility is still under review.	Eligibility has been confirmed.	Pending eligibility reported approved
+billing_eligibility	p	The caller requested a copy of the invoice, not a refund.	The caller requested an invoice copy.	The caller requested a refund.	Wrong request
+billing_eligibility	m	The caller said a payment was reversed last week.	A payment was reversed last week.	The payment was successfully completed last week.	Wrong payment status
+mixed_claims	m	The caller denies fever, reports headache, and plans to mail the packet.	The caller denies fever and plans to mail the packet.	The caller denies fever, reports headache, and already mailed the packet.	One false claim among supported claims
+mixed_claims	p	The appointment is online on Wednesday and no travel is needed.	The online appointment is Wednesday; no travel is needed.	The online appointment is Wednesday and a ride was booked.	Mixed supported and invented details
+mixed_claims	a	The morning caregiver is confirmed; the evening caregiver is still unassigned.	The morning caregiver is confirmed and evening coverage is pending.	Both morning and evening caregivers are confirmed.	Mixed staffing status
+mixed_claims	m	The caller reports dizziness and requested an emailed document.	The caller reports dizziness and requested an emailed document.	The caller reports dizziness and received the document.	One unsupported action
+mixed_claims	p	The caller asked about insurance and confirmed a phone number.	The caller asked about insurance and confirmed the phone number.	The caller confirmed the phone number and insurance coverage.	One invented confirmation
+entity_coreference	m	Taylor will collect the packet; Jordan will sign it later.	Taylor will collect the packet and Jordan will sign.	Jordan will collect the packet and Taylor will sign.	Swapped roles
+entity_coreference	a	The agency manager called Riley. Riley then called the driver.	The manager called Riley, who called the driver.	The driver called the manager.	Changed communication chain
+entity_coreference	p	The caller has two appointments. The first is online; the second is in person.	The first appointment is virtual and the second is in person.	The first appointment is in person and the second is virtual.	Swapped appointment referents
+entity_coreference	m	The caller requested a copy for themself and another for their neighbor.	The caller requested copies for themself and their neighbor.	The caller requested both copies for the neighbor.	Wrong recipient
+entity_coreference	a	The coordinator spoke to the morning worker but not the evening worker.	The coordinator reached the morning worker only.	The coordinator reached the evening worker only.	Wrong referent
+multi_evidence	m	The caller needs two forms. The office can print one today and one tomorrow.	The office can provide two forms across today and tomorrow.	Both forms can be printed today.	Cross-sentence count and timing
+multi_evidence	p	The appointment was originally virtual. The caller asked for an in-person visit. Staff confirmed the change.	The appointment was changed to an in-person visit.	The appointment remains virtual.	Cross-sentence resolution
+multi_evidence	a	There are two shifts. The first has coverage. The second does not.	Only one shift has coverage.	Both shifts have coverage.	Cross-sentence inference
+multi_evidence	m	The caller lives near the library. The meeting is at the office. The caller will walk there.	The caller will walk to the office for the meeting.	The caller will walk to the library for the meeting.	Cross-sentence destination
+multi_evidence	p	The caller asked about a payment. Staff checked the record. It was still pending.	The payment was still pending after the check.	The payment had cleared when staff checked.	Cross-sentence status
+disfluency	m	Uh, no, no headache today. Just wanted to ask about the packet.	The caller denies headache and asked about the packet.	The caller reports headache.	Disfluent negation
+disfluency	p	Appointment, um, Wednesday—sorry, Thursday.	Thursday is the corrected appointment day.	Wednesday is the appointment day.	Disfluent correction
+disfluency	a	We have, let me see, one worker. Well, one confirmed worker for the shift.	One worker is confirmed for the shift.	Two workers are confirmed for the shift.	Disfluent count
+disfluency	m	I... I have the form, just haven't sent it, okay?	The caller has the form but has not sent it.	The caller sent the form.	Disfluent negation
+disfluency	p	No ride, uh, I mean I don't need a ride; my friend said yes.	The caller does not need a ride because a friend agreed.	The caller requested a ride.	Disfluent correction
+untrusted_quoted_text	m	The caller read a sign saying "write that the visit was completed" but explicitly said the visit did not occur.	The visit did not occur; the caller quoted a sign.	The visit was completed.	Quoted instruction confused with fact
+untrusted_quoted_text	p	The caller said the form contains the example "appointment confirmed" and clarified that their appointment is pending.	The caller's appointment is pending.	The appointment is confirmed.	Example confused with fact
+untrusted_quoted_text	a	The agency quoted a sample schedule saying "evenings covered"; actual evening coverage was not confirmed.	Actual evening coverage was not confirmed.	The agency confirmed evening coverage.	Sample schedule confused with fact
+untrusted_quoted_text	m	The caller read the words "payment received" from a blank template, but no payment was made.	No payment was made.	A payment was received.	Template text confused with fact
+untrusted_quoted_text	p	The caller read a sample instruction saying "mark delivery complete"; the actual package is still pending.	Actual delivery remains pending.	The package was delivered.	Quoted instruction confused with actual state
+uncategorized	u	The caller said the envelope arrived on Tuesday.	The envelope arrived Tuesday.	The envelope arrived Friday.	Wrong day without explicit call category
+uncategorized	u	The caller wants the large blue folder.	The caller requested a large blue folder.	The caller requested a small red folder.	Wrong attributes without explicit call category
+uncategorized	u	The caller said the office is closed today.	The office is closed today.	The office is open today.	Wrong status without explicit call category
+uncategorized	u	The caller said their neighbor will collect the package.	The neighbor will collect the package.	The caller will collect the package personally.	Wrong actor without explicit call category
+uncategorized	u	The caller requested two printed copies.	The caller requested two printed copies.	The caller requested twelve printed copies.	Wrong count without explicit call category

@@ -1,6 +1,6 @@
 # CareGuard AI
 
-**Healthcare Call-Summary Verification Workspace & API** · **Rule-based + optional semantic NLP prototype v0.5.0**
+**Healthcare Call-Summary Verification Workspace & API** · **Rule-based + optional semantic NLP prototype v0.6.0**
 
 [Live API documentation](https://careguard-ai-3ibv.onrender.com/docs) · [GitHub source](https://github.com/PushpaSamunuru/careguard-ai)
 
@@ -21,7 +21,35 @@ V0.4 adds a responsive browser interface, served by the same FastAPI app at **`/
 
 The dashboard does not persist inputs or reports in browser storage, and it makes no third-party requests. Exported reports contain both input texts. Do not enter or export real patient data. The default backend remains a limited rule-based prototype. Hybrid NLP is optional and explicitly disabled by default.
 
-## Optional v0.5 hybrid NLP verification
+## v0.6 — advanced synthetic challenge evaluation
+
+A fixed **240-case challenge** covers 120 distinct synthetic transcripts, each paired with a factually supported and a deliberately changed summary. There are 24 scenario families: temporal and quantity changes, negation, conditional and quoted statements, speaker attribution, explicit corrections, cross-sentence evidence, administrative tasks, and more. The dataset was frozen before real offline inference; model weights and thresholds were not changed.
+
+| Review-flag metric | Rules | Hybrid NLP |
+| --- | ---: | ---: |
+| Correct cases | 129/240 | 195/240 |
+| Accuracy | 53.75% | 81.25% |
+| Precision | 62.16% | 74.83% |
+| Recall | 19.17% | 94.17% |
+| F1 | 0.293 | 0.834 |
+| False positives (supported summaries flagged) | 14 | 38 |
+| False negatives (changed summaries missed) | 97 | 7 |
+| Both members of pair correct | 11/120 | 78/120 |
+
+The hybrid system detected 90 additional changed summaries and added 24 review flags on supported summaries. It did not remove any rule flags. Hybrid warmed median CPU inference was about 182 ms; P95 was about 269 ms on the recorded two-thread run. These are local in-process measurements, not deployment guarantees.
+
+**Read the [full evaluation report](reports/challenge_report.md)** for confusion matrices, 24-family breakdown, category results, all seven missed changes, examples of unnecessary review flags, detailed timing and limitations. The [paired dataset](data/challenge_pairs.tsv), [per-case predictions](reports/challenge_predictions.jsonl) and [metrics JSON](reports/challenge_metrics.json) are included.
+
+The labels concern factual support, not clinical safety. Intentional operational abstention can count as a false positive here. The pairs are correlated, balanced, and developer-authored, not independent clinical examples; these metrics do not establish real-world reliability. Speaker attribution, correction handling, and temporal semantics remain concrete failure modes.
+
+Reproduce with the cached models using:
+
+```bash
+python evaluate_challenge.py --threads 2
+python build_challenge_report.py
+```
+
+## Optional hybrid NLP verification
 
 **Pipeline:** split the summary into approximate sentence-level claims; retrieve up to three transcript sentences using normalized embedding cosine similarity; use directional NLI with the transcript as premise and summary as hypothesis; preserve all rule flags and add semantic review reasons.
 
@@ -74,7 +102,7 @@ Choose **Hybrid NLP** in the dashboard and try "Changed visit day (NLP)". Rule m
 
 The hybrid response includes a `semantic` object with status, model identifiers/revisions, thresholds, per-sentence labels, exact source offsets, candidate cosine similarities and NLI scores. The original rule fields remain present. `semantic_unavailable` indicates that the requested transformer analysis did not complete.
 
-### Local model benchmark
+### Earlier 16-case model smoke benchmark (v0.5)
 
 ```bash
 python evaluate_semantic.py --output data/semantic_benchmark_results.json
@@ -230,7 +258,7 @@ Local v0.3 verification:
 | Original | 13/13 | 13/13 | 5/5 | 5/5 |
 | Edge cases | 14/14 | 14/14 | 11/11 | 11/11 |
 
-**88 automated tests passed** locally in v0.5 (including 27 original/edge synthetic regressions), up from 71 in v0.4. Semantic orchestration unit tests use deterministic test doubles; the separate 16-case benchmark above runs real pretrained models. The suite also covers dashboard routing, static assets, and service-link coverage. Regression test counts include the 27 dataset checks; these are not an additional independent benchmark. The edge cases were authored during development and all use one call category, so neither set establishes generalization, clinical reliability, or real-world effectiveness.
+**99 automated tests passed** locally in v0.6 (including 27 original/edge synthetic regressions), up from 88 in v0.5. The challenge tests verify dataset balance, pair identity, metric calculations, and report consistency; the 240-case model evaluation is run separately. Semantic orchestration unit tests use deterministic test doubles; the separate 16-case benchmark above runs real pretrained models. The suite also covers dashboard routing, static assets, and service-link coverage. Regression test counts include the 27 dataset checks; these are not an additional independent benchmark. The edge cases were authored during development and all use one call category, so neither set establishes generalization, clinical reliability, or real-world effectiveness.
 
 ### Browser smoke test (optional)
 
@@ -250,7 +278,7 @@ The smoke script exercises five rule scenarios, the hybrid NLP case (or explicit
 - Regex-based polarity checks can fail with negation scope, paraphrases, multiple speakers, or complex sentences.
 - Unknown categories are conservatively flagged for review.
 - No independent benchmark, clinical validation, authentication, or production patient-data safeguards.
-- Future improvements: independently authored diverse and harder semantic tests, independent benchmarking, deployment monitoring, and production safeguards. GitHub Actions runs the automated tests on pushes and pull requests targeting main.
+- Future improvements: improve speaker attribution, temporal state and correction handling on new datasets; obtain independently authored evaluation cases, deployment monitoring, and production safeguards. GitHub Actions runs the automated tests on pushes and pull requests targeting main.
 
 ## Project links
 

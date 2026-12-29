@@ -11,7 +11,7 @@ from careguard.semantic import enabled, verify_hybrid
 app = FastAPI(
     title="CareGuard AI",
     description="Synthetic-data call-summary verification prototype. Not for clinical use or real patient data.",
-    version="0.5.0",
+    version="0.6.0",
 )
 
 MAX_TEXT_LENGTH = 20_000
