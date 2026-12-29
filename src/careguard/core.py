@@ -75,93 +75,121 @@ def detect_unsupported_claims(
     summary_claims = extract_claims(summary)
 
     return sorted(summary_claims - transcript_claims)
+# Scope boundaries stop a negation from spilling into a new sentence,
+# speaker turn (newline), or contrast clause.
+_SCOPE_BOUNDARY = re.compile(r"[.!?;\n]|\b(?:but|however|although|yet|whereas)\b", re.I)
+_SENTENCE = re.compile(r"[^.!?;\n]+[.!?;]?")
+_CUE = re.compile(
+    r"(?P<negative>\b(?:denies?|denied|no|without|not|negative\s+for)\b)"
+    r"|(?P<positive>\b(?:reports?|reported|has|have|having|experiences?|experienced|"
+    r"complains?\s+of|complained\s+of|positive\s+for)\b)", re.I
+)
+_UNCERTAIN = re.compile(
+    r"\b(?:if|whether|possible|possibly|potential|suspected|maybe|might|may|could|"
+    r"risk of|history of|previously|family history|used to|no longer|not only|not sure|unclear|"
+    r"asked|asks|asking|question about|mother|father|daughter|son|spouse|"
+    r"caregiver has|caregiver reports)\b", re.I
+)
+_POST_NEGATION = re.compile(
+    r"^\s+(?:(?:is|was|were|are)\s+)?(?:denied|absent|not present|negative)\b", re.I
+)
+
+
+def extract_claim_evidence(text: str) -> list[dict]:
+    """Return exact source offsets and heuristic polarity for known mentions.
+
+    This is deliberately not clinical NLP: uncertain language is routed to
+    review, and the limited patterns cannot resolve every speaker or context.
+    """
+    evidence = []
+    for sentence in _SENTENCE.finditer(text):
+        sentence_text = sentence.group()
+        # Questions and conditional/history cues cannot establish current symptoms.
+        uncertain_sentence = sentence_text.endswith("?") or bool(_UNCERTAIN.search(sentence_text))
+        for claim, pattern in CLAIM_PATTERNS.items():
+            for match in re.finditer(pattern, sentence_text, re.I):
+                before = sentence_text[:match.start()]
+                boundaries = list(_SCOPE_BOUNDARY.finditer(before))
+                clause = before[boundaries[-1].end():] if boundaries else before
+                # Explicit positive/negative cues override earlier cues in a clause.
+                # A positive verb after a negation may be part of "denies having"
+                # or "does not have"; preserve the negative cue in that construction.
+                cues = list(_CUE.finditer(clause))
+                status = "positive"
+                if cues:
+                    last = cues[-1]
+                    status = last.lastgroup
+                    if status == "positive" and len(cues) >= 2:
+                        previous = cues[-2]
+                        gap = clause[previous.end():last.start()]
+                        if previous.lastgroup == "negative" and re.fullmatch(
+                            r"\s*(?:that\s+)?(?:(?:he|she|they|the caller|the patient)\s*)?", gap, re.I
+                        ):
+                            status = "negative"
+                if _POST_NEGATION.search(sentence_text[match.end():]):
+                    status = "negative"
+                if uncertain_sentence:
+                    status = "uncertain"
+                start = sentence.start() + match.start()
+                end = sentence.start() + match.end()
+                evidence.append({
+                    "claim": claim, "status": status,
+                    "start": start, "end": end, "text": text[start:end],
+                })
+    return sorted(evidence, key=lambda item: item["start"])
+
+
+def _aggregate_statuses(evidence: list[dict]) -> dict[str, str]:
+    grouped: dict[str, set[str]] = {}
+    for item in evidence:
+        grouped.setdefault(item["claim"], set()).add(item["status"])
+    return {
+        claim: next(iter(statuses)) if len(statuses) == 1 else "mixed"
+        for claim, statuses in grouped.items()
+    }
+
+
 def extract_claim_statuses(text: str) -> dict[str, str]:
-    """Identify selected claims as positive or negative mentions."""
-    statuses = {}
-
-    negation_pattern = (
-        r"(?:\bdenies?\b|\bdenied\b|\bno\b|\bwithout\b|"
-        r"\bnot\b|\bnegative\s+for\b|"
-        r"\bdoes\s+not\s+have\b|\bdo\s+not\s+have\b)"
-        r"(?:\s+\w+){0,4}\s*$"
-    )
-
-    for claim, pattern in CLAIM_PATTERNS.items():
-        mentions = []
-
-        for match in re.finditer(pattern, text, re.IGNORECASE):
-            context = text[max(0, match.start() - 60):match.start()]
-            context = context.rstrip(" ,;:")
-
-            if re.search(negation_pattern, context, re.IGNORECASE):
-                mentions.append("negative")
-            else:
-                mentions.append("positive")
-
-        if mentions:
-            statuses[claim] = (
-                mentions[0] if len(set(mentions)) == 1 else "mixed"
-            )
-
-    return statuses
+    """Identify selected mentions as positive, negative, uncertain or mixed."""
+    return _aggregate_statuses(extract_claim_evidence(text))
 
 
 def verify(transcript: str, summary: str) -> dict:
     transcript_label = classify(transcript)
     summary_label = classify(summary)
+    mismatch = summary_label != 'other' and summary_label != transcript_label
+    uncertain_category = transcript_label == 'other' or summary_label == 'other'
 
-    mismatch = (
-        summary_label != 'other'
-        and summary_label != transcript_label
-    )
+    transcript_evidence = extract_claim_evidence(transcript)
+    summary_evidence = extract_claim_evidence(summary)
+    transcript_status = _aggregate_statuses(transcript_evidence)
+    summary_status = _aggregate_statuses(summary_evidence)
 
-    uncertain = (
-        transcript_label == 'other'
-        or summary_label == 'other'
-    )
-
-    transcript_status = extract_claim_statuses(transcript)
-    summary_status = extract_claim_statuses(summary)
-
-    unsupported_claims = sorted(
-        set(summary_status) - set(transcript_status)
-    )
-
+    unsupported_claims = sorted(set(summary_status) - set(transcript_status))
     contradicted_claims = sorted(
+        claim for claim in set(transcript_status) & set(summary_status)
+        if transcript_status[claim] in ('positive', 'negative')
+        and summary_status[claim] in ('positive', 'negative')
+        and transcript_status[claim] != summary_status[claim]
+    )
+    ambiguous_claims = sorted({
         claim
-        for claim in set(transcript_status) & set(summary_status)
-        if (
-            transcript_status[claim] in ('positive', 'negative')
-            and summary_status[claim] in ('positive', 'negative')
-            and transcript_status[claim] != summary_status[claim]
-        )
-    )
+        for statuses in (transcript_status, summary_status)
+        for claim, status in statuses.items()
+        if status in ('mixed', 'uncertain')
+    })
 
-    review_required = (
-        mismatch
-        or uncertain
-        or bool(unsupported_claims)
-        or bool(contradicted_claims)
-        or any(
-            status == 'mixed'
-            for status in transcript_status.values()
-        )
-        or any(
-            status == 'mixed'
-            for status in summary_status.values()
-        )
-    )
-
+    reasons = []
     if mismatch:
-        reason = 'category_mismatch'
-    elif contradicted_claims:
-        reason = 'contradicted_claims'
-    elif unsupported_claims:
-        reason = 'unsupported_claims'
-    elif uncertain:
-        reason = 'insufficient_evidence'
-    else:
-        reason = 'baseline_checks_passed'
+        reasons.append('category_mismatch')
+    if contradicted_claims:
+        reasons.append('contradicted_claims')
+    if unsupported_claims:
+        reasons.append('unsupported_claims')
+    if ambiguous_claims:
+        reasons.append('ambiguous_claims')
+    if uncertain_category:
+        reasons.append('insufficient_evidence')
 
     return {
         'transcript_category': transcript_label,
@@ -169,9 +197,17 @@ def verify(transcript: str, summary: str) -> dict:
         'category_mismatch': mismatch,
         'unsupported_claims': unsupported_claims,
         'contradicted_claims': contradicted_claims,
-        'review_required': review_required,
-        'reason': reason,
+        'ambiguous_claims': ambiguous_claims,
+        'review_required': bool(reasons),
+        'reason': reasons[0] if reasons else 'baseline_checks_passed',
+        'review_reasons': reasons,
+        'claim_evidence': {
+            'transcript': transcript_evidence,
+            'summary': summary_evidence,
+        },
     }
+
+
 def has_negation(text: str) -> bool:
     """Check whether text contains selected negation words."""
     pattern = r'\b(denies|denied|no|without)\b'

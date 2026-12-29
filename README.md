@@ -1,6 +1,6 @@
 # CareGuard AI
 
-**Healthcare Call-Summary Verification API** · **Rule-based prototype v0.2.0**
+**Healthcare Call-Summary Verification API** · **Rule-based prototype v0.3.0**
 
 [Live API documentation](https://careguard-ai-3ibv.onrender.com/docs) · [GitHub source](https://github.com/PushpaSamunuru/careguard-ai)
 
@@ -14,9 +14,11 @@ CareGuard AI is a Python and FastAPI prototype that compares call transcripts wi
 - **Category mismatch:** flags cases where the generated summary names a different recognized call category.
 - **Unsupported symptom mentions:** detects selected symptoms present in the summary but not mentioned in the transcript.
 - **Contradictory symptom mentions:** compares simple positive/negative status for selected symptoms, such as *denies chest pain* vs. *reported chest pain*.
-- **Human-review flag:** returns `review_required` and a `reason` for downstream review workflows.
+- **Ambiguity detection:** flags mixed polarity and selected question, history, conditional, and other-person patterns for review.
+- **Evidence:** returns matched symptom spans, heuristic status, and source offsets for both texts.
+- **Human-review flag:** returns `review_required`, the primary `reason`, and all `review_reasons`.
 
-The current symptom vocabulary covers chest pain, shortness of breath, fever, dizziness, and headache. Negation is detected using limited text patterns; complex context, phrasing, and clinical meaning are **not** reliably handled.
+The current symptom vocabulary covers chest pain, shortness of breath, fever, dizziness, and headache. Negation uses limited text patterns with sentence and contrast boundaries; complex context, speaker attribution, phrasing, and clinical meaning are **not** reliably handled. A result without flagged issues is not proof that a summary is correct.
 
 ## Try the live API
 
@@ -31,7 +33,7 @@ Open **POST /verify**, select **Try it out**, paste this synthetic request, then
 }
 ```
 
-Example response from the deployed API:
+Example legacy v0.2 response (the existing hosted demo may still return this shape until v0.3 is deployed):
 
 ```json
 {
@@ -48,6 +50,18 @@ Example response from the deployed API:
 A matching summary of the same statement produces `contradicted_claims: []`, but may still require review because the call category is `other` and evidence is insufficient for category classification.
 
 > The public Render free-tier instance may sleep when idle, so the first request can be slow.
+
+## v0.3 response additions
+
+The original response fields remain available. The new version also returns:
+
+| Field | Meaning |
+| --- | --- |
+| `ambiguous_claims` | Known symptom concepts with uncertain or mixed mentions in either input |
+| `review_reasons` | All detected review reasons, in priority order; empty when none are detected |
+| `claim_evidence` | Separate transcript and summary arrays of matches, each with `claim`, `status`, `start`, `end`, and `text` |
+
+Offsets use zero-based Python string indices with an exclusive end, pointing to the original input (including whitespace). Status is a heuristic label: `positive`, `negative`, or `uncertain` for an individual mention. Multiple conflicting labels aggregate to mixed and trigger review. Evidence identifies matched words, not proof of the claim's truth. Blank, whitespace-only, and over-20,000-character input fields are rejected with HTTP 422.
 
 ## Architecture
 
@@ -106,7 +120,6 @@ Install dependencies and launch the API:
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pip install fastapi uvicorn
 uvicorn careguard.api:app --reload
 ```
 
@@ -119,17 +132,20 @@ python -m pytest -q
 python evaluate.py
 ```
 
-The repository includes unit tests for classification, mismatch flagging, unsupported mentions, and symptom contradictions. In local testing, **13 automated tests passed**.
+The repository includes original unit tests, new polarity/evidence and API-validation tests, and parameterized synthetic regressions. Run the separate edge-case evaluation:
 
-The evaluation script uses **12 hand-crafted synthetic cases** and previously reported:
+```bash
+python evaluate.py --dataset data/edge_cases.jsonl
+```
 
-| Metric | Result |
-| --- | --- |
-| Category accuracy | 12/12 (100%) |
-| Review precision | 4/4 (100%) |
-| Review recall | 4/4 (100%) |
+Local v0.3 verification:
 
-These metrics describe a **small smoke-test dataset**, not performance on independent or real-world healthcare conversations. They must not be interpreted as evidence of clinical reliability.
+| Synthetic regression set | Case checks | Category accuracy | Review precision | Review recall |
+| --- | --- | --- | --- | --- |
+| Original | 13/13 | 13/13 | 5/5 | 5/5 |
+| Edge cases | 14/14 | 14/14 | 11/11 | 11/11 |
+
+**68 automated tests passed** locally. Regression test counts include the 27 dataset checks; these are not an additional independent benchmark. The edge cases were authored during development and all use one call category, so neither set establishes generalization, clinical reliability, or real-world effectiveness.
 
 ## Limitations and future work
 
@@ -137,7 +153,7 @@ These metrics describe a **small smoke-test dataset**, not performance on indepe
 - Regex-based polarity checks can fail with negation scope, paraphrases, multiple speakers, or complex sentences.
 - Unknown categories are conservatively flagged for review.
 - No independent benchmark, clinical validation, authentication, or production patient-data safeguards.
-- Future improvements: expand synthetic edge-case tests, test negation scope and paraphrases, add CI, and improve API robustness.
+- Future improvements: independently authored diverse tests, stronger semantic verification and paraphrase coverage, an interactive synthetic-data review interface, and production safeguards. GitHub Actions runs the automated tests on pushes and pull requests targeting main.
 
 ## Project links
 
