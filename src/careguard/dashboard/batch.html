@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>CareGuard AI — Batch review</title>
+  <link rel="stylesheet" href="/dashboard-assets/styles.css">
+  <script src="/dashboard-assets/batch.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="/dashboard"><span class="brand-mark" aria-hidden="true">+</span><span>CareGuard<span class="brand-ai"> AI</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="/dashboard">Workspace</a>
+      <a class="nav-active" href="/dashboard/batch" aria-current="page">Batch review</a>
+      <a href="/docs">API reference<span aria-hidden="true"> ↗</span></a>
+      <a href="https://github.com/PushpaSamunuru/careguard-ai">Source<span aria-hidden="true"> ↗</span></a>
+    </nav>
+    <div class="environment"><span class="dot"></span> Synthetic demo</div>
+  </div></header>
+  <main class="batch-main">
+    <div class="intro"><div><div class="eyebrow">Call-summary verification</div><h1>Batch review</h1><p>Review up to 10 synthetic calls and inspect the evidence for each flagged summary.</p></div><button id="batch-export" class="button secondary" type="button" disabled>↓ Export JSON</button></div>
+    <aside class="notice"><span class="notice-icon" aria-hidden="true">i</span><div><strong>Synthetic data only.</strong> Do not enter real patient information. This prototype is not clinically validated; no flags does not mean a summary is accurate.</div></aside>
+    <section class="card inputs-card" aria-labelledby="batch-input-title">
+      <div class="section-header"><div><h2 id="batch-input-title">Call pairs</h2><p>Enter a transcript and summary for each case.</p></div><div class="batch-controls"><button id="batch-demo" class="button secondary" type="button">Load demo</button><button id="batch-add" class="button secondary" type="button">+ Add pair</button></div></div>
+      <div id="batch-items"></div>
+      <div class="action-row"><div><div id="batch-count" class="input-status"></div><div id="batch-status" role="status" class="input-status">Ready to verify.</div></div>
+        <div class="actions"><label class="mode-control" for="batch-mode">Engine <select id="batch-mode"><option value="rules">Rules</option><option value="hybrid">Hybrid NLP</option></select></label><button id="batch-clear" class="button subtle" type="button">Clear</button><button id="batch-run" class="button primary" type="button">Verify batch →</button></div>
+      </div>
+    </section>
+    <div id="batch-error" class="error" role="alert" hidden></div>
+    <section aria-labelledby="batch-result-title">
+      <div class="result-heading"><h2 id="batch-result-title">Batch results</h2><span id="batch-time" class="muted"></span></div>
+      <div id="batch-empty" class="card empty"><div class="empty-symbol" aria-hidden="true">≋</div><div><h3>Results will appear here</h3><p>Verify the batch to see review counts and individual findings.</p></div></div>
+      <div id="batch-results" hidden>
+        <div class="metrics" aria-label="Batch totals">
+          <div class="metric card"><span>Pairs checked</span><strong id="batch-total">0</strong></div>
+          <div class="metric card"><span>Review required</span><strong id="batch-review" class="flagged">0</strong></div>
+          <div class="metric card"><span>No flags</span><strong id="batch-unflagged">0</strong></div>
+          <div class="metric card"><span>Incomplete NLP</span><strong id="batch-incomplete">0</strong></div>
+        </div>
+        <section class="card batch-results-card" aria-labelledby="batch-cases-title">
+          <div class="section-header compact"><div><h3 id="batch-cases-title">Individual results</h3><p>Expand a case to inspect original text, findings and model evidence.</p></div><label class="batch-filter"><input id="batch-only-review" type="checkbox"> Review required only</label></div>
+          <div id="batch-result-list"></div>
+          <p id="batch-no-matches" class="muted" hidden>No cases match this filter.</p>
+        </section>
+      </div>
+    </section>
+    <footer><span>CareGuard AI · Verification prototype</span><span>Rules + optional semantic NLP · No clinical validation</span></footer>
+  </main>
+</body>
+</html>

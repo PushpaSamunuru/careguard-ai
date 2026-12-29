@@ -27,3 +27,24 @@ jobs:
 
       - name: Run tests
         run: python -m pytest -q
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install app and browser
+        run: |
+          pip install -e ".[dev,browser]"
+          python -m playwright install --with-deps chromium
+      - name: Run browser smoke tests
+        run: |
+          CAREGUARD_SEMANTIC_ENABLED=0 uvicorn careguard.api:app --host 127.0.0.1 --port 8000 --no-access-log > service.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat service.log' EXIT
+          python ci/smoke_service.py --mode rules --wait 30
+          python tests/browser_smoke.py
+          python tests/browser_batch_smoke.py
