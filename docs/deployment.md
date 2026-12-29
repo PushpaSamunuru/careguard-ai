@@ -138,4 +138,4 @@ python ci/smoke_service.py --mode rules
 python ci/smoke_service.py --mode hybrid
 ```
 
-Run each command against the matching service configuration. Local verification: 106 automated tests passed; both native service smoke modes and the hybrid browser smoke passed. A checksum-verified Prometheus 3.5.0 binary successfully scraped live rules-service counters, and promtool validated the config with local target/path substitutions and four alert rules. The container health check, Docker build and Compose stack still need a Docker-enabled host.
+Run each command against the matching service configuration. Local verification: 108 automated tests passed; both native service smoke modes and the hybrid browser smoke passed. A checksum-verified Prometheus 3.5.0 binary successfully scraped live rules-service counters, and promtool validated the config with local target/path substitutions and four alert rules. The container health check, Docker build and Compose stack still need a Docker-enabled host.
