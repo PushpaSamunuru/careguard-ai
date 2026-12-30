@@ -217,26 +217,75 @@ Offsets use zero-based Python string indices with an exclusive end, pointing to 
 
 ## Architecture
 
-```text
-Synthetic transcript + generated summary
-                 |
-                 v
-         FastAPI POST /verify
-                 |
-                 v
-           verify() logic
-          /      |       \
-   Classify   Symptoms   Symptom polarity
-   call type   present    / negation
-          \      |       /
-                 v
-     Review decision + reason
-                 |
-                 v
-            JSON response
+### Verification pipeline
+
+```mermaid
+flowchart TD
+    INPUT["Synthetic call transcript and AI summary"]
+    UI["Review dashboard or batch workspace"]
+    API["FastAPI: /verify and /verify/batch"]
+    VAL["Validate inputs and select verification mode"]
+    RULES["Deterministic rules: call type, symptoms, negation"]
+    MODE{"Hybrid requested?"}
+    READY{"Model available and input supported?"}
+    RET["MiniLM: retrieve candidate evidence"]
+    NLI["DeBERTa NLI: assess factual support"]
+    FALLBACK["Preserve rule findings and require human review"]
+    MERGE["Combine rule findings and optional semantic findings"]
+    RESULT["Review decision, reasons and evidence offsets"]
+    OUT["JSON response, review dashboard and export"]
+    METRICS["Content-free logs and Prometheus metrics"]
+
+    INPUT --> UI --> API --> VAL --> RULES --> MODE
+    MODE -->|No| MERGE
+    MODE -->|Yes| READY
+    READY -->|Yes| RET --> NLI --> MERGE
+    READY -->|No / busy / failure| FALLBACK --> MERGE
+    NLI -->|Inference failure| FALLBACK
+    MERGE --> RESULT --> OUT
+    API -.-> METRICS
+    RESULT -.-> METRICS
+
+    classDef input fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e
+    classDef service fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef model fill:#ccfbf1,stroke:#0f766e,color:#134e4a
+    classDef warning fill:#fef3c7,stroke:#b45309,color:#78350f
+    classDef output fill:#dcfce7,stroke:#15803d,color:#14532d
+    classDef telemetry fill:#f1f5f9,stroke:#64748b,color:#334155
+    class INPUT,UI input
+    class API,VAL,RULES,MODE,READY service
+    class RET,NLI model
+    class FALLBACK warning
+    class MERGE,RESULT,OUT output
+    class METRICS telemetry
 ```
 
-The verification logic lives in `src/careguard/core.py` and the HTTP interface in `src/careguard/api.py`. The default rule engine uses deterministic regular-expression matching. In optional hybrid mode, two pretrained local transformer models retrieve candidate evidence and run sentence-level NLI; there is no generative LLM call or paid API.
+Every verification preserves deterministic rule flags. Optional hybrid inference retrieves candidate transcript evidence using MiniLM and evaluates sentence-level factual support with DeBERTa NLI. If inference is unavailable, busy, exceeds its input limits, or fails, the API preserves rule findings and explicitly requires review. An unflagged result does not establish factual accuracy.
+
+The HTTP interface lives in `src/careguard/api.py`, deterministic checks in `src/careguard/core.py`, and the optional model pipeline in `src/careguard/semantic.py`. Batch requests run the same pipeline for each validated pair and aggregate review counts. No generative LLM or paid model API is required.
+
+### Deployment and evaluation
+
+```mermaid
+flowchart LR
+    REPO["GitHub repository"]
+    CI["GitHub Actions"]
+    TEST["Python and Chromium tests"]
+    RULES["Rules Docker container"]
+    HYBRID["Offline hybrid Docker container"]
+    GATE["240-case synthetic API regression gates"]
+    ARTIFACT["CI benchmark reports"]
+    RENDER["Render public demo: rules mode"]
+
+    REPO --> CI
+    CI --> TEST
+    CI --> RULES --> GATE
+    CI --> HYBRID --> GATE
+    GATE --> ARTIFACT
+    REPO -->|Merged main| RENDER
+```
+
+Both container modes are evaluated in CI; the current hosted Render demo uses the lightweight rules mode. See the [v1.0 release guide](docs/release-v1.0.md) and [benchmark report](reports/challenge_report.md) for performance and limitations.
 
 ## API endpoints
 
